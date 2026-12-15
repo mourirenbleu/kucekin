@@ -1,0 +1,70 @@
+-- Skema manual Kucek.in
+-- Aplikasi juga dapat membuat database dan tabel otomatis ketika pertama dijalankan.
+CREATE DATABASE IF NOT EXISTS kucekin;
+USE kucekin;
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    username VARCHAR(60) NOT NULL UNIQUE,
+    password_hash CHAR(64) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(120) NOT NULL,
+    phone_number VARCHAR(30) NOT NULL,
+    address VARCHAR(255),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS services (
+    service_id INT AUTO_INCREMENT PRIMARY KEY,
+    service_name VARCHAR(120) NOT NULL,
+    service_type VARCHAR(30) NOT NULL,
+    pricing_unit VARCHAR(10) NOT NULL,
+    unit_price DECIMAL(14,2) NOT NULL,
+    additional_fee DECIMAL(14,2) NOT NULL DEFAULT 0,
+    estimated_days INT NOT NULL DEFAULT 1,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_code VARCHAR(40) NOT NULL UNIQUE,
+    customer_id INT NOT NULL,
+    staff_id INT NOT NULL,
+    order_date DATETIME NOT NULL,
+    total_price DECIMAL(14,2) NOT NULL,
+    order_status VARCHAR(30) NOT NULL,
+    payment_status VARCHAR(20) NOT NULL DEFAULT 'UNPAID',
+    notes VARCHAR(500),
+    CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    CONSTRAINT fk_orders_staff FOREIGN KEY (staff_id) REFERENCES users(user_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS order_details (
+    order_detail_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    service_id INT NOT NULL,
+    quantity DECIMAL(12,3) NOT NULL,
+    pricing_unit VARCHAR(10) NOT NULL,
+    unit_price_snapshot DECIMAL(14,2) NOT NULL,
+    additional_fee_snapshot DECIMAL(14,2) NOT NULL,
+    subtotal DECIMAL(14,2) NOT NULL,
+    CONSTRAINT fk_detail_order FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
+    CONSTRAINT fk_detail_service FOREIGN KEY (service_id) REFERENCES services(service_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL UNIQUE,
+    amount_paid DECIMAL(14,2) NOT NULL,
+    payment_date DATETIME NOT NULL,
+    payment_method VARCHAR(20) NOT NULL,
+    CONSTRAINT fk_payment_order FOREIGN KEY (order_id) REFERENCES orders(order_id)
+) ENGINE=InnoDB;
