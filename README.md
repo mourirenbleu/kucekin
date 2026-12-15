@@ -10,10 +10,10 @@ Aplikasi menyediakan dua jenis pengguna, yaitu **Admin** dan **Kasir**. Setiap p
 
 | No. | Nama Anggota | NIM |
 |---|---|---|
-| 1 | **[Alif Taftazani Sanjaya]** | F1D02410001 |
-| 2 | **[Gusti Ayu Marsha Widyaswari]** | F1D0241007 |
-| 3 | **[Lalu Gede Janarung Ginawang Arkan]** | F1D02410065 |
-| 4 | **[Mohanad R.M. Abumattar]** | F1D02411002 |
+| 1 | **Alif Taftazani Sanjaya** | F1D02410001 |
+| 2 | **Gusti Ayu Marsha Widyaswari** | F1D0241007 |
+| 3 | **Lalu Gede Janarung Ginawang Arkan** | F1D02410065 |
+| 4 | **Mohanad R.M. Abumattar** | F1D02411002 |
 
 ## Deskripsi
 
