@@ -1,20 +1,17 @@
 package com.kucekin.ui;
 
-import com.kucekin.dao.OrderDAO;
-import com.kucekin.dao.PaymentDAO;
 import com.kucekin.model.*;
+import com.kucekin.service.OrderService;
 import com.kucekin.util.UIUtils;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class PaymentPanel extends JPanel {
-    private final OrderDAO orderDAO=new OrderDAO();
-    private final PaymentDAO paymentDAO=new PaymentDAO();
+    private final OrderService orderService=new OrderService();
     private final JComboBox<PaymentMethod> methodCombo=new JComboBox<>(PaymentMethod.values());
     private final DefaultTableModel model=new DefaultTableModel(new Object[]{"ID", "Kode Pesanan", "Pelanggan", "Tanggal", "Total", "Status", "Pembayaran"},0){
         @Override public boolean isCellEditable(int r,int c){return false;}
@@ -31,7 +28,7 @@ public class PaymentPanel extends JPanel {
         pay.addActionListener(e->paySelected());refreshData();
     }
     public void refreshData(){
-        UIUtils.runAsync(this,orderDAO::findAll,orders->{model.setRowCount(0);for(Order o:orders)model.addRow(new Object[]{o.getOrderId(),o.getOrderCode(),o.getCustomerName(),
+        UIUtils.runAsync(this,orderService::listOrders,orders->{model.setRowCount(0);for(Order o:orders)model.addRow(new Object[]{o.getOrderId(),o.getOrderCode(),o.getCustomerName(),
                 o.getOrderDate().toString().replace('T',' '),UIUtils.rupiah(o.getTotalPrice()),o.getOrderStatus().getLabel(),o.getPaymentStatus().getLabel()});});
     }
     private void paySelected(){
@@ -40,10 +37,8 @@ public class PaymentPanel extends JPanel {
         if("Lunas".equals(status)){JOptionPane.showMessageDialog(this,"Pesanan ini sudah lunas.");return;}
         int confirm=JOptionPane.showConfirmDialog(this,"Catat pembayaran lunas untuk pesanan ini?","Konfirmasi Pembayaran",JOptionPane.YES_NO_OPTION);
         if(confirm!=JOptionPane.YES_OPTION)return;
-        UIUtils.runAsync(this,()->{
-            Order order=orderDAO.findById(id);if(order==null)throw new IllegalStateException("Pesanan tidak ditemukan.");
-            Payment payment=new Payment(0,id,order.getTotalPrice(),LocalDateTime.now(),(PaymentMethod)methodCombo.getSelectedItem());
-            paymentDAO.recordPayment(payment);return true;
-        },ok->{JOptionPane.showMessageDialog(this,"Pembayaran berhasil dicatat.");refreshData();});
+        PaymentMethod method=(PaymentMethod)methodCombo.getSelectedItem();
+        UIUtils.runAsync(this,()->orderService.recordPayment(id,method),
+                payment->{JOptionPane.showMessageDialog(this,"Pembayaran berhasil dicatat.");refreshData();});
     }
 }

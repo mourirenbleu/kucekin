@@ -1,7 +1,6 @@
 package com.kucekin.ui;
 
 import com.kucekin.model.User;
-import com.kucekin.model.UserRole;
 import com.kucekin.util.UIUtils;
 
 import javax.swing.*;
@@ -12,7 +11,7 @@ import java.awt.*;
 public class MainFrame extends JFrame {
     private final User user;
     private final DashboardPanel dashboardPanel = new DashboardPanel();
-    private final CustomerPanel customerPanel = new CustomerPanel();
+    private final CustomerPanel customerPanel;
     private final ServicePanel servicePanel;
     private final OrderPanel orderPanel;
     private final PaymentPanel paymentPanel = new PaymentPanel();
@@ -22,6 +21,7 @@ public class MainFrame extends JFrame {
 
     public MainFrame(User user) {
         this.user = user;
+        this.customerPanel = new CustomerPanel(user);
         this.orderPanel = new OrderPanel(user);
         setTitle("Kucek.in | Laundry Management");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -36,21 +36,19 @@ public class MainFrame extends JFrame {
         tabs.addTab("Dashboard", UIUtils.icon("dashboard", UIUtils.AMBER, 18), dashboardPanel);
         tabs.addTab("Pelanggan", UIUtils.icon("customers", UIUtils.AMBER, 18), customerPanel);
 
-        if (user.getRole() == UserRole.ADMIN) {
-            servicePanel = new ServicePanel();
-            reportPanel = new ReportPanel();
-            userManagementPanel = new UserManagementPanel();
+        servicePanel = user.canManageServices() ? new ServicePanel(user) : null;
+        reportPanel = user.canViewReports() ? new ReportPanel(user) : null;
+        userManagementPanel = user.canManageUsers() ? new UserManagementPanel(user) : null;
+        if (servicePanel != null) {
             tabs.addTab("Layanan", UIUtils.icon("services", UIUtils.AMBER, 18), servicePanel);
-        } else {
-            servicePanel = null;
-            reportPanel = null;
-            userManagementPanel = null;
         }
 
         tabs.addTab("Pesanan", UIUtils.icon("orders", UIUtils.AMBER, 18), orderPanel);
         tabs.addTab("Pembayaran", UIUtils.icon("payments", UIUtils.AMBER, 18), paymentPanel);
-        if (user.getRole() == UserRole.ADMIN) {
+        if (reportPanel != null) {
             tabs.addTab("Laporan", UIUtils.icon("reports", UIUtils.AMBER, 18), reportPanel);
+        }
+        if (userManagementPanel != null) {
             tabs.addTab("Pengguna", UIUtils.icon("users", UIUtils.AMBER, 18), userManagementPanel);
         }
 

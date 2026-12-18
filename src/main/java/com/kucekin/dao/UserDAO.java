@@ -2,13 +2,14 @@ package com.kucekin.dao;
 
 import com.kucekin.config.DatabaseConnection;
 import com.kucekin.model.*;
+import com.kucekin.service.AuthService;
 import com.kucekin.service.PasswordUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserDAO {
+public class UserDAO implements AuthService.UserStore {
     public User login(String username, String password) throws SQLException {
         String sql = "SELECT * FROM users WHERE username=? AND password_hash=? AND is_active=TRUE";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {

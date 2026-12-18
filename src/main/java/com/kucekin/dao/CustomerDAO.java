@@ -2,11 +2,12 @@ package com.kucekin.dao;
 
 import com.kucekin.config.DatabaseConnection;
 import com.kucekin.model.Customer;
+import com.kucekin.service.CustomerService;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CustomerDAO {
+public class CustomerDAO implements CustomerService.CustomerStore {
     public void insert(Customer customer) throws SQLException {
         String sql = "INSERT INTO customers(customer_name,phone_number,address,is_active) VALUES(?,?,?,TRUE)";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
