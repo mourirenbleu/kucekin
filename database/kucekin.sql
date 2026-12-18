@@ -1,5 +1,6 @@
--- Skema manual Kucek.in
--- Aplikasi juga dapat membuat database dan tabel otomatis ketika pertama dijalankan.
+-- SATU-SATUNYA sumber skema database Kucek.in.
+-- DatabaseInitializer memuat file ini (terpaket sebagai /db/kucekin.sql);
+-- jangan menyalin definisi tabel ke Java. File ini juga dapat dijalankan manual di MySQL.
 CREATE DATABASE IF NOT EXISTS kucekin;
 USE kucekin;
 
@@ -68,3 +69,19 @@ CREATE TABLE IF NOT EXISTS payments (
     payment_method VARCHAR(20) NOT NULL,
     CONSTRAINT fk_payment_order FOREIGN KEY (order_id) REFERENCES orders(order_id)
 ) ENGINE=InnoDB;
+
+-- Daily sequence used to reserve order codes atomically, e.g. KCK-20261218-0001.
+CREATE TABLE IF NOT EXISTS order_code_sequences (
+    sequence_date DATE PRIMARY KEY,
+    last_number INT NOT NULL
+) ENGINE=InnoDB;
+
+-- If codes in the new format already exist (for example after restoring an
+-- orders table without this sequence table), continue after the highest one.
+INSERT INTO order_code_sequences(sequence_date, last_number)
+SELECT STR_TO_DATE(SUBSTRING(order_code, 5, 8), '%Y%m%d'),
+       MAX(CAST(SUBSTRING(order_code, 14) AS UNSIGNED))
+FROM orders
+WHERE order_code REGEXP '^KCK-[0-9]{8}-[0-9]{4,}$'
+GROUP BY STR_TO_DATE(SUBSTRING(order_code, 5, 8), '%Y%m%d')
+ON DUPLICATE KEY UPDATE last_number = GREATEST(last_number, VALUES(last_number));

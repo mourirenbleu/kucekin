@@ -2,12 +2,15 @@ package com.kucekin.dao;
 
 import com.kucekin.config.DatabaseConnection;
 import com.kucekin.model.Payment;
+import com.kucekin.exception.KucekException;
+import com.kucekin.exception.ValidationException;
 import com.kucekin.model.PaymentMethod;
+import com.kucekin.service.OrderService;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PaymentDAO {
+public class PaymentDAO implements OrderService.PaymentStore {
     public void recordPayment(Payment payment) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection()) {
             c.setAutoCommit(false);
@@ -15,12 +18,12 @@ public class PaymentDAO {
                 String status; java.math.BigDecimal total;
                 try (PreparedStatement ps = c.prepareStatement("SELECT payment_status,total_price FROM orders WHERE order_id=? FOR UPDATE")) {
                     ps.setInt(1, payment.getOrderId()); try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) throw new SQLException("Pesanan tidak ditemukan.");
+                        if (!rs.next()) throw new KucekException("Pesanan tidak ditemukan.");
                         status = rs.getString("payment_status"); total = rs.getBigDecimal("total_price");
                     }
                 }
-                if ("PAID".equals(status)) throw new SQLException("Pesanan ini sudah dibayar.");
-                if (payment.getAmountPaid().compareTo(total) != 0) throw new SQLException("Nominal pembayaran harus sama dengan total pesanan.");
+                if ("PAID".equals(status)) throw new KucekException("Pesanan ini sudah dibayar.");
+                if (payment.getAmountPaid().compareTo(total) != 0) throw new ValidationException("Nominal pembayaran harus sama dengan total pesanan.");
                 try (PreparedStatement ps = c.prepareStatement("INSERT INTO payments(order_id,amount_paid,payment_date,payment_method) VALUES(?,?,?,?)")) {
                     ps.setInt(1, payment.getOrderId()); ps.setBigDecimal(2, payment.getAmountPaid());
                     ps.setTimestamp(3, Timestamp.valueOf(payment.getPaymentDate())); ps.setString(4, payment.getPaymentMethod().name());
@@ -31,7 +34,7 @@ public class PaymentDAO {
                 }
                 c.commit();
             } catch (Exception e) {
-                c.rollback(); if (e instanceof SQLException sql) throw sql; throw new SQLException("Pembayaran gagal.", e);
+                c.rollback(); if (e instanceof SQLException sql) throw sql; if (e instanceof RuntimeException runtime) throw runtime; throw new SQLException("Pembayaran gagal.", e);
             } finally { c.setAutoCommit(true); }
         }
     }

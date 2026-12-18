@@ -1,9 +1,10 @@
 package com.kucekin.ui;
 
-import com.kucekin.dao.CustomerDAO;
-import com.kucekin.dao.OrderDAO;
-import com.kucekin.dao.ServiceDAO;
 import com.kucekin.model.*;
+import com.kucekin.service.CustomerService;
+import com.kucekin.service.CatalogService;
+import com.kucekin.service.InputValidator;
+import com.kucekin.service.OrderService;
 import com.kucekin.util.ReceiptPrinter;
 import com.kucekin.util.UIUtils;
 
@@ -12,16 +13,15 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class OrderPanel extends JPanel {
     private final User currentUser;
-    private final CustomerDAO customerDAO = new CustomerDAO();
-    private final ServiceDAO serviceDAO = new ServiceDAO();
-    private final OrderDAO orderDAO = new OrderDAO();
+    private final CustomerService customerService = new CustomerService();
+    private final CatalogService catalogService = new CatalogService();
+    private final OrderService orderService = new OrderService();
     private final JComboBox<Customer> customerCombo = new JComboBox<>();
     private final JComboBox<LaundryService> serviceCombo = new JComboBox<>();
     private final JTextField quantityField = new JTextField("1", 8);
@@ -83,7 +83,7 @@ public class OrderPanel extends JPanel {
     }
     public void refreshData(){
         UIUtils.runAsync(this,
-                () -> new OrderPageData(customerDAO.findAll(), serviceDAO.findAll(), orderDAO.findAll()),
+                () -> new OrderPageData(customerService.listCustomers(), catalogService.listServices(false), orderService.listOrders()),
                 data -> {
             customers = data.customers();
             services = data.services();
@@ -97,21 +97,16 @@ public class OrderPanel extends JPanel {
     }
     private void updateTotal(){
         try{LaundryService s=(LaundryService)serviceCombo.getSelectedItem();if(s==null){totalLabel.setText("Rp 0");return;}
-            BigDecimal q=new BigDecimal(quantityField.getText().trim());totalLabel.setText(UIUtils.rupiah(s.calculatePrice(q)));
+            BigDecimal q=InputValidator.validateQuantity(InputValidator.parseQuantity(quantityField.getText()),s);totalLabel.setText(UIUtils.rupiah(s.calculatePrice(q)));
         }catch(Exception ex){totalLabel.setText("-");}
     }
     private void createOrder(){
         Customer customer=(Customer)customerCombo.getSelectedItem();LaundryService service=(LaundryService)serviceCombo.getSelectedItem();
         if(customer==null||service==null){JOptionPane.showMessageDialog(this,"Tambahkan data pelanggan dan layanan terlebih dahulu.");return;}
         try{
-            BigDecimal quantity=new BigDecimal(quantityField.getText().trim());if(quantity.signum()<=0)throw new IllegalArgumentException("Jumlah harus lebih dari 0.");
-            BigDecimal subtotal=service.calculatePrice(quantity);LocalDateTime now=LocalDateTime.now();
-            String code="KCK-"+now.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))+"-"+(System.nanoTime()%10000);
-            Order order=new Order(0,code,customer.getCustomerId(),currentUser.getUserId(),now,subtotal,OrderStatus.RECEIVED,PaymentStatus.UNPAID);
-            order.setNotes(notesField.getText().trim());
-            OrderDetail detail=new OrderDetail(0,0,service.getServiceId(),service.getServiceName(),quantity,service.getUnitPrice(),service.getAdditionalFee(),subtotal,service.getPricingUnit().name());
-            UIUtils.runAsync(this,()->orderDAO.createOrder(order,List.of(detail)),id->{
-                JOptionPane.showMessageDialog(this,"Pesanan berhasil dibuat.\nKode: "+code+"\nTotal: "+UIUtils.rupiah(subtotal));
+            BigDecimal quantity=InputValidator.parseQuantity(quantityField.getText());
+            UIUtils.runAsync(this,()->orderService.createOrder(currentUser,customer,service,quantity,notesField.getText()),order->{
+                JOptionPane.showMessageDialog(this,"Pesanan berhasil dibuat.\nKode: "+order.getOrderCode()+"\nTotal: "+UIUtils.rupiah(order.getTotalPrice()));
                 quantityField.setText("1");notesField.setText("");refreshData();
             });
         }catch(Exception ex){UIUtils.error(this,ex);}
@@ -119,10 +114,10 @@ public class OrderPanel extends JPanel {
     private int selectedOrderId(){int row=table.getSelectedRow();if(row<0){JOptionPane.showMessageDialog(this,"Pilih pesanan terlebih dahulu.");return -1;}return (int)model.getValueAt(table.convertRowIndexToModel(row),0);}
     private void updateStatus(){
         int id=selectedOrderId();if(id<0)return;OrderStatus status=(OrderStatus)statusCombo.getSelectedItem();
-        UIUtils.runAsync(this,()->{orderDAO.updateStatus(id,status);return true;},ok->{JOptionPane.showMessageDialog(this,"Status pesanan berhasil diperbarui.");refreshData();});
+        UIUtils.runAsync(this,()->{orderService.advanceStatus(id,status);return true;},ok->{JOptionPane.showMessageDialog(this,"Status pesanan berhasil diperbarui.");refreshData();});
     }
     private void printReceipt(){
         int id=selectedOrderId();if(id<0)return;
-        UIUtils.runAsync(this,()->orderDAO.findById(id),order->{if(order==null){JOptionPane.showMessageDialog(this,"Pesanan tidak ditemukan.");return;}new ReceiptPrinter().printReceipt(order);});
+        UIUtils.runAsync(this,()->orderService.findOrder(id),order->new ReceiptPrinter().printReceipt(order));
     }
 }

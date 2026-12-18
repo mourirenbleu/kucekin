@@ -229,6 +229,11 @@ public final class UIUtils {
     }
 
     public static <T> void runAsync(Component parent, Callable<T> task, Consumer<T> onSuccess) {
+        runAsync(parent, task, onSuccess, cause -> error(parent, cause));
+    }
+
+    public static <T> void runAsync(Component parent, Callable<T> task, Consumer<T> onSuccess,
+                                    Consumer<Throwable> onError) {
         new SwingWorker<T, Void>() {
             @Override protected T doInBackground() throws Exception {
                 return task.call();
@@ -239,7 +244,7 @@ public final class UIUtils {
                     onSuccess.accept(get());
                 } catch (Exception e) {
                     Throwable cause = e.getCause() == null ? e : e.getCause();
-                    error(parent, cause);
+                    onError.accept(cause);
                 }
             }
         }.execute();

@@ -1,7 +1,8 @@
 package com.kucekin.ui;
 
-import com.kucekin.dao.ServiceDAO;
 import com.kucekin.model.*;
+import com.kucekin.service.CatalogService;
+import com.kucekin.service.InputValidator;
 import com.kucekin.util.UIUtils;
 
 import javax.swing.*;
@@ -13,14 +14,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ServicePanel extends JPanel {
-    private final ServiceDAO dao = new ServiceDAO();
+    private final User currentUser;
+    private final CatalogService catalogService = new CatalogService();
     private List<LaundryService> services = new ArrayList<>();
     private final DefaultTableModel model = new DefaultTableModel(new Object[]{"ID", "Nama Layanan", "Jenis", "Satuan", "Harga", "Biaya Tambahan", "Estimasi"}, 0) {
         @Override public boolean isCellEditable(int row, int col) { return false; }
     };
     private final JTable table = new JTable(model);
-    public ServicePanel() {
-        super(new BorderLayout(0,16)); setBackground(UIUtils.BACKGROUND); setBorder(new EmptyBorder(24,26,24,26));
+    public ServicePanel(User currentUser) {
+        super(new BorderLayout(0,16));
+        this.currentUser = currentUser; setBackground(UIUtils.BACKGROUND); setBorder(new EmptyBorder(24,26,24,26));
         JPanel header = new JPanel(new BorderLayout()); header.setOpaque(false);
         JPanel text = new JPanel(new GridLayout(2,1)); text.setOpaque(false); text.add(UIUtils.heading("Layanan Laundry"));
         JLabel sub = new JLabel("Atur jenis layanan, satuan, harga, dan estimasi pengerjaan."); sub.setForeground(UIUtils.MUTED); text.add(sub); header.add(text, BorderLayout.WEST);
@@ -32,9 +35,9 @@ public class ServicePanel extends JPanel {
         refreshData();
     }
     public void refreshData() {
-        UIUtils.runAsync(this, () -> dao.findAll(true), list -> {
+        UIUtils.runAsync(this, () -> catalogService.listServices(true), list -> {
             services = list; model.setRowCount(0);
-            for (LaundryService s : list) model.addRow(new Object[]{s.getServiceId(), s.getServiceName(), s.getServiceType(), s.getPricingUnit(),
+            for (LaundryService s : list) model.addRow(new Object[]{s.getServiceId(), s.getServiceName(), s.getServiceType().getLabel(), s.getPricingUnit(),
                     UIUtils.rupiah(s.getUnitPrice()), UIUtils.rupiah(s.getAdditionalFee()), s.getEstimatedDays()+" hari"+(s.isActive()?"":" (Nonaktif)")});
         });
     }
@@ -45,7 +48,7 @@ public class ServicePanel extends JPanel {
     }
     private void showForm(LaundryService old) {
         JTextField name = new JTextField(old == null ? "" : old.getServiceName(), 20);
-        JComboBox<String> type = new JComboBox<>(new String[]{"REGULAR", "EXPRESS", "DRY_CLEANING"});
+        JComboBox<ServiceType> type = new JComboBox<>(ServiceType.values());
         JComboBox<PricingUnit> unit = new JComboBox<>(PricingUnit.values());
         JTextField price = new JTextField(old == null ? "7000" : old.getUnitPrice().toPlainString(), 12);
         JTextField fee = new JTextField(old == null ? "0" : old.getAdditionalFee().toPlainString(), 12);
@@ -58,20 +61,16 @@ public class ServicePanel extends JPanel {
         int result = JOptionPane.showConfirmDialog(this,p,old==null?"Tambah Layanan":"Edit Layanan",JOptionPane.OK_CANCEL_OPTION,JOptionPane.PLAIN_MESSAGE);
         if(result!=JOptionPane.OK_OPTION)return;
         try {
-            if(name.getText().isBlank()) throw new IllegalArgumentException("Nama layanan wajib diisi.");
             BigDecimal pprice=new BigDecimal(price.getText().trim()), pfee=new BigDecimal(fee.getText().trim());
-            if(pprice.signum()<0 || pfee.signum()<0) throw new IllegalArgumentException("Harga tidak boleh negatif.");
-            int id=old==null?0:old.getServiceId(); String t=(String)type.getSelectedItem(); PricingUnit u=(PricingUnit)unit.getSelectedItem();
-            LaundryService service = switch(t){
-                case "EXPRESS" -> new ExpressWash(id,name.getText(),u,pprice,pfee,(int)days.getValue());
-                case "DRY_CLEANING" -> new DryCleaning(id,name.getText(),u,pprice,pfee,(int)days.getValue());
-                default -> new RegularWash(id,name.getText(),u,pprice,pfee,(int)days.getValue());
-            };
-            UIUtils.runAsync(this,()->{if(old==null)dao.insert(service);else dao.update(service);return true;},ok->refreshData());
+            int id=old==null?0:old.getServiceId();
+            ServiceType t=(ServiceType)type.getSelectedItem(); PricingUnit u=(PricingUnit)unit.getSelectedItem();
+            LaundryService service = t.create(id,name.getText(),u,pprice,pfee,(int)days.getValue());
+            InputValidator.validateService(service);
+            UIUtils.runAsync(this,()->{if(old==null)catalogService.createService(currentUser,service);else catalogService.updateService(currentUser,service);return true;},ok->refreshData());
         } catch(Exception ex){UIUtils.error(this,ex);}
     }
     private void toggleService(){
         LaundryService s=selectedService(); if(s==null)return;
-        UIUtils.runAsync(this,()->{dao.setActive(s.getServiceId(),!s.isActive());return true;},ok->refreshData());
+        UIUtils.runAsync(this,()->{catalogService.setServiceActive(currentUser,s.getServiceId(),!s.isActive());return true;},ok->refreshData());
     }
 }

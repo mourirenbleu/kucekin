@@ -1,8 +1,15 @@
 package com.kucekin.model;
 
+import com.kucekin.exception.ValidationException;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+/**
+ * A laundry service. Each subclass owns a genuinely different pricing rule:
+ * regular wash has a minimum/rounding rule, express adds a priority surcharge,
+ * and dry cleaning bills whole items plus a delicate-handling percentage.
+ */
 public abstract class LaundryService {
     private int serviceId;
     private String serviceName;
@@ -22,15 +29,20 @@ public abstract class LaundryService {
         this.estimatedDays = estimatedDays;
     }
 
-    public abstract String getServiceType();
+    public abstract ServiceType getServiceType();
     public abstract BigDecimal calculatePrice(BigDecimal quantity);
 
-    protected BigDecimal basePrice(BigDecimal quantity) {
+    protected final BigDecimal requirePositiveQuantity(BigDecimal quantity) {
         if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Jumlah harus lebih dari 0.");
+            throw new ValidationException("Jumlah harus lebih dari 0.");
         }
-        return unitPrice.multiply(quantity).add(additionalFee).setScale(2, RoundingMode.HALF_UP);
+        return quantity;
     }
+
+    protected final BigDecimal money(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP);
+    }
+
     public int getServiceId() { return serviceId; }
     public void setServiceId(int serviceId) { this.serviceId = serviceId; }
     public String getServiceName() { return serviceName; }
@@ -45,6 +57,7 @@ public abstract class LaundryService {
     public void setEstimatedDays(int estimatedDays) { this.estimatedDays = estimatedDays; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
     @Override public String toString() {
         return serviceName + " (Rp " + unitPrice.toPlainString() + "/" + pricingUnit.getLabel() + ")";
     }

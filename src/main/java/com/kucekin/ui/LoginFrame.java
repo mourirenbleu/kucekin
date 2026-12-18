@@ -1,6 +1,6 @@
 package com.kucekin.ui;
 
-import com.kucekin.dao.UserDAO;
+import com.kucekin.service.AuthService;
 import com.kucekin.model.User;
 import com.kucekin.util.UIUtils;
 
@@ -12,7 +12,7 @@ public class LoginFrame extends JFrame {
     private final JTextField usernameField = new JTextField();
     private final JPasswordField passwordField = new JPasswordField();
     private final JButton loginButton = UIUtils.button("Masuk ke Aplikasi");
-    private final UserDAO userDAO = new UserDAO();
+    private final AuthService authService = new AuthService();
 
     public LoginFrame() {
         setTitle("Kucek.in | Login"); setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -69,13 +69,13 @@ public class LoginFrame extends JFrame {
         return l;
     }
     private void doLogin() {
-        String username = usernameField.getText().trim(); String password = new String(passwordField.getPassword());
-        if (username.isBlank() || password.isBlank()) { JOptionPane.showMessageDialog(this, "Username dan password wajib diisi."); return; }
+        String username = usernameField.getText(); String password = new String(passwordField.getPassword());
         loginButton.setEnabled(false); loginButton.setText("Memeriksa...");
-        UIUtils.runAsync(this, () -> userDAO.login(username, password), user -> {
-            loginButton.setEnabled(true); loginButton.setText("Masuk ke Aplikasi");
-            if (user == null) { JOptionPane.showMessageDialog(this, "Username atau password salah.", "Login gagal", JOptionPane.WARNING_MESSAGE); return; }
+        UIUtils.runAsync(this, () -> authService.login(username, password), user -> {
             new MainFrame(user).setVisible(true); dispose();
+        }, error -> {
+            loginButton.setEnabled(true); loginButton.setText("Masuk ke Aplikasi");
+            UIUtils.error(this, error);
         });
     }
 }

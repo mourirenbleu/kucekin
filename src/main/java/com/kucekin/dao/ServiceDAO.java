@@ -2,12 +2,13 @@ package com.kucekin.dao;
 
 import com.kucekin.config.DatabaseConnection;
 import com.kucekin.model.*;
+import com.kucekin.service.CatalogService;
 import java.sql.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ServiceDAO {
+public class ServiceDAO implements CatalogService.ServiceStore {
     public void insert(LaundryService service) throws SQLException {
         String sql = "INSERT INTO services(service_name,service_type,pricing_unit,unit_price,additional_fee,estimated_days,is_active) VALUES(?,?,?,?,?,?,TRUE)";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -42,7 +43,7 @@ public class ServiceDAO {
         return list;
     }
     private void bind(PreparedStatement ps, LaundryService s) throws SQLException {
-        ps.setString(1, s.getServiceName().trim()); ps.setString(2, s.getServiceType());
+        ps.setString(1, s.getServiceName().trim()); ps.setString(2, s.getServiceType().name());
         ps.setString(3, s.getPricingUnit().name()); ps.setBigDecimal(4, s.getUnitPrice());
         ps.setBigDecimal(5, s.getAdditionalFee()); ps.setInt(6, s.getEstimatedDays());
     }
@@ -50,12 +51,9 @@ public class ServiceDAO {
         int id = rs.getInt("service_id"); String name = rs.getString("service_name");
         PricingUnit unit = PricingUnit.valueOf(rs.getString("pricing_unit"));
         BigDecimal price = rs.getBigDecimal("unit_price"), fee = rs.getBigDecimal("additional_fee");
-        int days = rs.getInt("estimated_days"); String type = rs.getString("service_type");
-        LaundryService service = switch (type) {
-            case "EXPRESS" -> new ExpressWash(id, name, unit, price, fee, days);
-            case "DRY_CLEANING" -> new DryCleaning(id, name, unit, price, fee, days);
-            default -> new RegularWash(id, name, unit, price, fee, days);
-        };
+        int days = rs.getInt("estimated_days");
+        ServiceType type = ServiceType.fromDatabase(rs.getString("service_type"));
+        LaundryService service = type.create(id, name, unit, price, fee, days);
         service.setActive(rs.getBoolean("is_active")); return service;
     }
 }

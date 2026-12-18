@@ -1,7 +1,10 @@
 package com.kucekin.ui;
 
 import com.kucekin.dao.ReportDAO;
+import com.kucekin.exception.PermissionDeniedException;
 import com.kucekin.model.OrderStatus;
+import com.kucekin.model.User;
+import com.kucekin.service.InputValidator;
 import com.kucekin.util.UIUtils;
 
 import javax.swing.*;
@@ -12,14 +15,15 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class ReportPanel extends JPanel {
+    private final User currentUser;
     private final ReportDAO dao=new ReportDAO();
     private final JTextField startField=new JTextField(LocalDate.now().withDayOfMonth(1).toString(),10);
     private final JTextField endField=new JTextField(LocalDate.now().toString(),10);
     private final JLabel revenueLabel=new JLabel("Rp 0");
     private final DefaultTableModel model=new DefaultTableModel(new Object[]{"Status Pesanan","Jumlah"},0){@Override public boolean isCellEditable(int r,int c){return false;}};
     private final JTable table=new JTable(model);
-    public ReportPanel(){
-        super(new BorderLayout(0,16));setBackground(UIUtils.BACKGROUND);setBorder(new EmptyBorder(24,26,24,26));
+    public ReportPanel(User currentUser){
+        super(new BorderLayout(0,16));this.currentUser=currentUser;setBackground(UIUtils.BACKGROUND);setBorder(new EmptyBorder(24,26,24,26));
         UIUtils.styleInput(startField);
         UIUtils.styleInput(endField);
         JPanel header=new JPanel(new GridLayout(2,1));header.setOpaque(false);header.add(UIUtils.heading("Laporan"));
@@ -38,8 +42,10 @@ public class ReportPanel extends JPanel {
     }
     public void refreshData(){generateReport();}
     private void generateReport(){
-        try{LocalDate start=LocalDate.parse(startField.getText().trim()),end=LocalDate.parse(endField.getText().trim());
-            if(end.isBefore(start))throw new IllegalArgumentException("Tanggal akhir tidak boleh lebih awal dari tanggal mulai.");
+        try{
+            if(!currentUser.canViewReports())throw new PermissionDeniedException("Anda tidak memiliki izin melihat laporan.");
+            InputValidator.ReportPeriod period=InputValidator.parseReportPeriod(startField.getText(),endField.getText());
+            LocalDate start=period.start(),end=period.end();
             UIUtils.runAsync(this,()->{
                 BigDecimal revenue=dao.getRevenueByPeriod(start,end);Object[][] counts=new Object[OrderStatus.values().length][2];int i=0;
                 for(OrderStatus status:OrderStatus.values()){counts[i][0]=status.getLabel();counts[i][1]=dao.getOrderCountByStatusForPeriod(status,start,end);i++;}

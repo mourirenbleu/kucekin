@@ -1,7 +1,11 @@
 package com.kucekin.dao;
 
 import com.kucekin.config.DatabaseConnection;
+import com.kucekin.exception.InvalidOrderStatusException;
+import com.kucekin.exception.KucekException;
 import com.kucekin.model.*;
+import com.kucekin.service.OrderCodeGenerator;
+import com.kucekin.service.OrderService;
 
 import java.sql.*;
 import java.math.BigDecimal;
@@ -10,14 +14,17 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class OrderDAO {
+public class OrderDAO implements OrderService.OrderStore {
     public int createOrder(Order order, List<OrderDetail> details) throws SQLException {
-        if (details == null || details.isEmpty()) throw new SQLException("Pesanan harus memiliki minimal satu layanan.");
+        if (details == null || details.isEmpty()) throw new KucekException("Pesanan harus memiliki minimal satu layanan.");
         String insertOrder = "INSERT INTO orders(order_code,customer_id,staff_id,order_date,total_price,order_status,payment_status,notes) VALUES(?,?,?,?,?,?,?,?)";
         String insertDetail = "INSERT INTO order_details(order_id,service_id,quantity,pricing_unit,unit_price_snapshot,additional_fee_snapshot,subtotal) VALUES(?,?,?,?,?,?,?)";
         try (Connection c = DatabaseConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
+                if (order.getOrderCode() == null || order.getOrderCode().isBlank()) {
+                    order.setOrderCode(reserveOrderCode(c, order.getOrderDate().toLocalDate()));
+                }
                 int orderId;
                 try (PreparedStatement ps = c.prepareStatement(insertOrder, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, order.getOrderCode()); ps.setInt(2, order.getCustomerId()); ps.setInt(3, order.getStaffId());
@@ -41,6 +48,7 @@ public class OrderDAO {
             } catch (Exception e) {
                 c.rollback();
                 if (e instanceof SQLException sql) throw sql;
+                if (e instanceof RuntimeException runtime) throw runtime;
                 throw new SQLException("Gagal menyimpan pesanan.", e);
             } finally { c.setAutoCommit(true); }
         }
@@ -88,23 +96,41 @@ public class OrderDAO {
                 String current = null, pay = null;
                 try (PreparedStatement ps = c.prepareStatement("SELECT order_status,payment_status FROM orders WHERE order_id=? FOR UPDATE")) {
                     ps.setInt(1, orderId); try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) throw new SQLException("Pesanan tidak ditemukan.");
+                        if (!rs.next()) throw new KucekException("Pesanan tidak ditemukan.");
                         current = rs.getString("order_status"); pay = rs.getString("payment_status");
                     }
                 }
                 OrderStatus old = OrderStatus.valueOf(current);
-                if (status == old) throw new SQLException("Pesanan sudah berada pada status tersebut.");
-                if (status.ordinal() != old.ordinal() + 1)
-                    throw new SQLException("Status harus diperbarui secara berurutan dari tahap sebelumnya.");
+                if (!old.canMoveTo(status))
+                    throw new InvalidOrderStatusException("Status harus diperbarui secara berurutan dari tahap sebelumnya.");
                 if (status == OrderStatus.PICKED_UP && !"PAID".equals(pay))
-                    throw new SQLException("Pesanan harus dilunasi sebelum diambil.");
+                    throw new InvalidOrderStatusException("Pesanan harus dilunasi sebelum diambil.");
                 try (PreparedStatement ps = c.prepareStatement("UPDATE orders SET order_status=? WHERE order_id=?")) {
                     ps.setString(1, status.name()); ps.setInt(2, orderId); ps.executeUpdate();
                 }
                 c.commit();
             } catch (Exception e) {
-                c.rollback(); if (e instanceof SQLException sql) throw sql; throw new SQLException(e);
+                c.rollback(); if (e instanceof SQLException sql) throw sql; if (e instanceof RuntimeException runtime) throw runtime; throw new SQLException(e);
             } finally { c.setAutoCommit(true); }
+        }
+    }
+
+    /**
+     * Atomically reserves the next daily sequence number. The upsert locks the
+     * date row inside the order transaction, so concurrent cashiers cannot
+     * receive the same code; the UNIQUE constraint on orders is the backstop.
+     */
+    private String reserveOrderCode(Connection c, LocalDate date) throws SQLException {
+        String upsert = "INSERT INTO order_code_sequences(sequence_date,last_number) VALUES(?,LAST_INSERT_ID(1)) "
+                + "ON DUPLICATE KEY UPDATE last_number=LAST_INSERT_ID(last_number+1)";
+        try (PreparedStatement ps = c.prepareStatement(upsert)) {
+            ps.setDate(1, Date.valueOf(date));
+            ps.executeUpdate();
+        }
+        try (PreparedStatement ps = c.prepareStatement("SELECT LAST_INSERT_ID()");
+             ResultSet rs = ps.executeQuery()) {
+            if (!rs.next() || rs.getLong(1) < 1) throw new SQLException("Kode pesanan tidak berhasil dibuat.");
+            return OrderCodeGenerator.format(date, rs.getLong(1));
         }
     }
 
