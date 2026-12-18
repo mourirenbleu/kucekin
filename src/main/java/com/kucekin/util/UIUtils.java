@@ -1,19 +1,42 @@
 package com.kucekin.util;
 
-import javax.swing.*;
+import java.awt.BasicStroke;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
+
+import javax.swing.BorderFactory;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
+import javax.swing.UIManager;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
-import java.awt.*;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.RoundRectangle2D;
-import java.awt.image.BufferedImage;
-import java.util.concurrent.Callable;
-import java.util.function.Consumer;
 
 /**
  * Centralized visual theme and reusable Swing helpers for Kucek.in.
@@ -66,7 +89,7 @@ public final class UIUtils {
         UIManager.put("OptionPane.messageForeground", TEXT);
         UIManager.put("Button.font", BUTTON_FONT);
         UIManager.put("Button.background", PRIMARY);
-        UIManager.put("Button.foreground", WHITE);
+        UIManager.put("Button.foreground", NAVY);
         UIManager.put("Button.select", PRIMARY_HOVER);
         UIManager.put("Label.font", BODY_FONT);
         UIManager.put("Label.foreground", TEXT);
@@ -390,7 +413,7 @@ public final class UIUtils {
 
         JTableHeader header = table.getTableHeader();
         header.setBackground(ROYAL_BLUE);
-        header.setForeground(WHITE);
+        header.setForeground(NAVY);
         header.setFont(new Font("SansSerif", Font.BOLD, 12));
         header.setPreferredSize(new Dimension(header.getPreferredSize().width, 40));
         header.setReorderingAllowed(false);

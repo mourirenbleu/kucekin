@@ -1,13 +1,23 @@
 package com.kucekin.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.math.BigDecimal;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.border.EmptyBorder;
+
 import com.kucekin.dao.ReportDAO;
 import com.kucekin.model.OrderStatus;
 import com.kucekin.util.UIUtils;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.math.BigDecimal;
 
 public class DashboardPanel extends JPanel {
     private final ReportDAO reportDAO = new ReportDAO();
@@ -69,13 +79,13 @@ public class DashboardPanel extends JPanel {
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
         JLabel eyebrow = new JLabel("LAUNDRY MANAGEMENT SYSTEM");
-        eyebrow.setForeground(UIUtils.AMBER);
+        eyebrow.setForeground(UIUtils.WHITE);
         eyebrow.setFont(new Font("SansSerif", Font.BOLD, 10));
         JLabel title = new JLabel("Dashboard Kucek.in");
         title.setForeground(UIUtils.WHITE);
         title.setFont(new Font("SansSerif", Font.BOLD, 25));
         JLabel subtitle = new JLabel("Pantau aktivitas dan operasional laundry dalam satu tempat.");
-        subtitle.setForeground(UIUtils.SKY_BLUE);
+        subtitle.setForeground(UIUtils.WHITE);
         subtitle.setFont(new Font("SansSerif", Font.PLAIN, 12));
         text.add(eyebrow);
         text.add(Box.createVerticalStrut(5));
@@ -116,7 +126,7 @@ public class DashboardPanel extends JPanel {
         p.setBackground(UIUtils.CARD_ALT);
         p.setLayout(new BorderLayout(0, 7));
         JLabel l = new JLabel(label);
-        l.setForeground(UIUtils.MUTED);
+        l.setForeground(UIUtils.NAVY);
         l.setFont(new Font("SansSerif", Font.BOLD, 12));
         value.setFont(new Font("SansSerif", Font.BOLD, 25));
         value.setForeground(valueColor);

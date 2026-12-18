@@ -1,12 +1,29 @@
 package com.kucekin.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Insets;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicTabbedPaneUI;
+
 import com.kucekin.model.User;
 import com.kucekin.util.UIUtils;
-
-import javax.swing.*;
-import javax.swing.plaf.basic.BasicTabbedPaneUI;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
 
 public class MainFrame extends JFrame {
     private final User user;
@@ -120,7 +137,7 @@ public class MainFrame extends JFrame {
         name.setForeground(UIUtils.WHITE);
         JLabel tagline = new JLabel("LAUNDRY MANAGEMENT");
         tagline.setFont(new Font("SansSerif", Font.BOLD, 9));
-        tagline.setForeground(UIUtils.SKY_BLUE);
+        tagline.setForeground(UIUtils.WHITE);
         brandText.add(name);
         brandText.add(tagline);
         brand.add(logo);
@@ -136,7 +153,7 @@ public class MainFrame extends JFrame {
         who.setForeground(UIUtils.WHITE);
         who.setFont(new Font("SansSerif", Font.BOLD, 12));
         JLabel role = new JLabel(user.getRole().getLabel());
-        role.setForeground(UIUtils.SKY_BLUE);
+        role.setForeground(UIUtils.WHITE);
         role.setFont(new Font("SansSerif", Font.PLAIN, 11));
         userInfo.add(who);
         userInfo.add(role);

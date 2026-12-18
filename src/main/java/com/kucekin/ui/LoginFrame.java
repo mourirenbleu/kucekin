@@ -1,12 +1,24 @@
 package com.kucekin.ui;
 
-import com.kucekin.service.AuthService;
-import com.kucekin.model.User;
-import com.kucekin.util.UIUtils;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 
-import javax.swing.*;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
+
+import com.kucekin.service.AuthService;
+import com.kucekin.util.UIUtils;
 
 public class LoginFrame extends JFrame {
     private final JTextField usernameField = new JTextField();
@@ -29,7 +41,7 @@ public class LoginFrame extends JFrame {
         brand.add(Box.createVerticalStrut(50));
         JLabel logo = new JLabel(UIUtils.imageIcon("/Assets/logo.png", 96, 96)); logo.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel brandName = new JLabel("Kucek.in"); brandName.setForeground(UIUtils.WHITE); brandName.setFont(new Font("SansSerif", Font.BOLD, 32)); brandName.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel tagline = new JLabel("Laundry management made simple."); tagline.setForeground(UIUtils.SKY_BLUE); tagline.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel tagline = new JLabel("Laundry management made simple."); tagline.setForeground(UIUtils.WHITE); tagline.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel illustration = new JLabel(UIUtils.imageIcon("/Assets/login-illustration.png", 220, 150)); illustration.setAlignmentX(Component.LEFT_ALIGNMENT);
         brand.add(logo); brand.add(Box.createVerticalStrut(18)); brand.add(brandName); brand.add(Box.createVerticalStrut(8)); brand.add(tagline); brand.add(Box.createVerticalGlue()); brand.add(illustration);
 
