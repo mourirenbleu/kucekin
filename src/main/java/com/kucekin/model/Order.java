@@ -15,6 +15,10 @@ public class Order {
     private OrderStatus orderStatus;
     private PaymentStatus paymentStatus;
     private String customerName;
+    private String customerPhone;
+    private PaymentMethod paymentMethod;
+    private BigDecimal cashReceived;
+    private BigDecimal changeAmount;
     private String staffName;
     private String notes;
     private List<OrderDetail> details = new ArrayList<>();
@@ -47,6 +51,14 @@ public class Order {
     public PaymentStatus getPaymentStatus() { return paymentStatus; }
     public void setPaymentStatus(PaymentStatus paymentStatus) { this.paymentStatus = paymentStatus; }
     public String getCustomerName() { return customerName; }
+    public String getCustomerPhone() { return customerPhone; }
+    public void setCustomerPhone(String customerPhone) { this.customerPhone = customerPhone; }
+    public PaymentMethod getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
+    public BigDecimal getCashReceived() { return cashReceived; }
+    public void setCashReceived(BigDecimal cashReceived) { this.cashReceived = cashReceived; }
+    public BigDecimal getChangeAmount() { return changeAmount; }
+    public void setChangeAmount(BigDecimal changeAmount) { this.changeAmount = changeAmount; }
     public void setCustomerName(String customerName) { this.customerName = customerName; }
     public String getStaffName() { return staffName; }
     public void setStaffName(String staffName) { this.staffName = staffName; }

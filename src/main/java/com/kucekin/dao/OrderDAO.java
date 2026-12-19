@@ -56,7 +56,7 @@ public class OrderDAO implements OrderService.OrderStore {
 
     public List<Order> findAll() throws SQLException {
         List<Order> list = new ArrayList<>();
-        String sql = "SELECT o.*, c.customer_name, u.full_name AS staff_name FROM orders o " +
+        String sql = "SELECT o.*, c.customer_name, c.phone_number AS customer_phone, u.full_name AS staff_name FROM orders o " +
                 "JOIN customers c ON o.customer_id=c.customer_id JOIN users u ON o.staff_id=u.user_id ORDER BY o.order_date DESC";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) list.add(mapOrder(rs));
@@ -66,7 +66,7 @@ public class OrderDAO implements OrderService.OrderStore {
 
     public List<Order> findUnpaidOrders() throws SQLException {
         List<Order> list = new ArrayList<>();
-        String sql = "SELECT o.*,c.customer_name,u.full_name AS staff_name FROM orders o " +
+        String sql = "SELECT o.*,c.customer_name,c.phone_number AS customer_phone,u.full_name AS staff_name FROM orders o " +
                 "JOIN customers c ON o.customer_id=c.customer_id JOIN users u ON o.staff_id=u.user_id " +
                 "WHERE o.payment_status='UNPAID' ORDER BY o.order_date DESC";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
@@ -76,7 +76,7 @@ public class OrderDAO implements OrderService.OrderStore {
     }
 
     public Order findById(int orderId) throws SQLException {
-        String sql = "SELECT o.*,c.customer_name,u.full_name AS staff_name FROM orders o " +
+        String sql = "SELECT o.*,c.customer_name,c.phone_number AS customer_phone,u.full_name AS staff_name FROM orders o " +
                 "JOIN customers c ON o.customer_id=c.customer_id JOIN users u ON o.staff_id=u.user_id WHERE o.order_id=?";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, orderId);
@@ -152,7 +152,7 @@ public class OrderDAO implements OrderService.OrderStore {
         Order o = new Order(rs.getInt("order_id"), rs.getString("order_code"), rs.getInt("customer_id"),
                 rs.getInt("staff_id"), rs.getTimestamp("order_date").toLocalDateTime(), rs.getBigDecimal("total_price"),
                 OrderStatus.valueOf(rs.getString("order_status")), PaymentStatus.valueOf(rs.getString("payment_status")));
-        o.setCustomerName(rs.getString("customer_name")); o.setStaffName(rs.getString("staff_name"));
+        o.setCustomerName(rs.getString("customer_name")); o.setCustomerPhone(rs.getString("customer_phone")); o.setStaffName(rs.getString("staff_name"));
         o.setNotes(rs.getString("notes")); return o;
     }
 }

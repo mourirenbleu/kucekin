@@ -47,6 +47,10 @@ public class OrderPanel extends JPanel {
     private final JComboBox<LaundryService> serviceCombo = new JComboBox<>();
     private final JTextField quantityField = new JTextField("1", 8);
     private final JTextField notesField = new JTextField(18);
+    private final JTextField searchField = new JTextField(18);
+    private final JComboBox<String> statusFilter = new JComboBox<>(
+            new String[]{"Semua Status", "Belum Lunas", "Siap Diambil"});
+    private final JCheckBox unpaidOnly = new JCheckBox("Hanya pesanan belum lunas");
     private final JLabel totalLabel = new JLabel("Rp 0");
     private final JComboBox<OrderStatus> statusCombo = new JComboBox<>(OrderStatus.values());
     private final DefaultTableModel model = new DefaultTableModel(
@@ -57,6 +61,7 @@ public class OrderPanel extends JPanel {
         }
     };
     private final JTable table = new JTable(model);
+    private final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
     private List<Customer> customers = new ArrayList<>();
     private List<LaundryService> services = new ArrayList<>();
 
@@ -104,6 +109,13 @@ public class OrderPanel extends JPanel {
                 updateTotal();
             }
         });
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { applyFilters(); }
+            public void removeUpdate(DocumentEvent e) { applyFilters(); }
+            public void changedUpdate(DocumentEvent e) { applyFilters(); }
+        });
+        statusFilter.addActionListener(e -> applyFilters());
+        unpaidOnly.addActionListener(e -> refreshData());
         refreshData();
     }
 
