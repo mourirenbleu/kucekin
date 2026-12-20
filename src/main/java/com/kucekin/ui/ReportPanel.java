@@ -1,20 +1,28 @@
 package com.kucekin.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.MouseWheelListener;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Calendar;
+import java.util.Date;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
@@ -28,18 +36,41 @@ import com.kucekin.util.UIUtils;
 public class ReportPanel extends JPanel {
     private final User currentUser;
     private final ReportDAO dao=new ReportDAO();
-    private final JTextField startField=new JTextField(LocalDate.now().withDayOfMonth(1).toString(),10);
-    private final JTextField endField=new JTextField(LocalDate.now().toString(),10);
+    private final JSpinner startField=dateSpinner(LocalDate.now().withDayOfMonth(1));
+    private final JSpinner endField=dateSpinner(LocalDate.now());
     private final JLabel revenueLabel=new JLabel("Rp 0");
     private final DefaultTableModel model=new DefaultTableModel(new Object[]{"Status Pesanan","Jumlah"},0){@Override public boolean isCellEditable(int r,int c){return false;}};
     private final JTable table=new JTable(model);
+    private static JSpinner dateSpinner(LocalDate initial){
+        Date d=Date.from(initial.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        JSpinner spinner=new JSpinner(new SpinnerDateModel(d,null,null,Calendar.DAY_OF_MONTH));
+        JSpinner.DateEditor editor=new JSpinner.DateEditor(spinner,"yyyy-MM-dd");
+        spinner.setEditor(editor);
+        // Tema global memberi padding besar pada Spinner/TextField sehingga tombol panah
+        // dan teks terjepit; atur ulang agar panah ▲▼ cukup besar untuk diklik.
+        spinner.setBorder(BorderFactory.createLineBorder(UIUtils.BORDER));
+        JTextField tf=editor.getTextField();
+        tf.setFont(new Font("SansSerif",Font.PLAIN,13));
+        tf.setForeground(UIUtils.TEXT);
+        tf.setBackground(UIUtils.INPUT_SURFACE);
+        tf.setBorder(new EmptyBorder(4,8,4,8));
+        spinner.setPreferredSize(new Dimension(150,38));
+        MouseWheelListener wheel=e->{
+            Object v=e.getWheelRotation()<0?spinner.getNextValue():spinner.getPreviousValue();
+            if(v!=null)spinner.setValue(v);
+        };
+        spinner.addMouseWheelListener(wheel);
+        tf.addMouseWheelListener(wheel);
+        return spinner;
+    }
+    private static LocalDate toLocalDate(JSpinner spinner){
+        return ((Date)spinner.getValue()).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    }
     public ReportPanel(User currentUser){
         super(new BorderLayout(0,16));
         this.currentUser=currentUser;
         setBackground(UIUtils.BACKGROUND);
         setBorder(new EmptyBorder(24,26,24,26));
-        UIUtils.styleInput(startField);
-        UIUtils.styleInput(endField);
 
         JPanel header=new JPanel(new GridLayout(2,1));
         header.setOpaque(false);
@@ -99,7 +130,7 @@ public class ReportPanel extends JPanel {
     private void generateReport(){
         try{
             if(!currentUser.canViewReports())throw new PermissionDeniedException("Anda tidak memiliki izin melihat laporan.");
-            InputValidator.ReportPeriod period=InputValidator.parseReportPeriod(startField.getText(),endField.getText());
+            InputValidator.ReportPeriod period=InputValidator.parseReportPeriod(toLocalDate(startField).toString(),toLocalDate(endField).toString());
             LocalDate start=period.start(),end=period.end();
             UIUtils.runAsync(this,()->{
                 BigDecimal revenue=dao.getRevenueByPeriod(start,end);Object[][] counts=new Object[OrderStatus.values().length][2];int i=0;
