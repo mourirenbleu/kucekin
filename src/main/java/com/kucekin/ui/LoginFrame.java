@@ -59,17 +59,6 @@ public class LoginFrame extends JFrame {
         passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         form.add(passwordField);
         form.add(Box.createVerticalStrut(25)); loginButton.setAlignmentX(Component.LEFT_ALIGNMENT); form.add(loginButton);
-        JPanel hintPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 9, 7));
-        hintPanel.setBackground(UIUtils.AMBER_SOFT);
-        hintPanel.setBorder(new EmptyBorder(2, 8, 2, 8));
-        hintPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel hintIcon = new JLabel(UIUtils.icon("users", UIUtils.AMBER_TEXT, 16));
-        JLabel hint = new JLabel("Akun demo: admin / admin123");
-        hint.setForeground(UIUtils.AMBER_TEXT);
-        hint.setFont(new Font("SansSerif", Font.BOLD, 11));
-        hintPanel.add(hintIcon);
-        hintPanel.add(hint);
-        form.add(Box.createVerticalStrut(20)); form.add(hintPanel);
         root.add(brand); root.add(form); setContentPane(root);
         loginButton.addActionListener(e -> doLogin()); passwordField.addActionListener(e -> doLogin());
     }
