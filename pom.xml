@@ -24,11 +24,15 @@
         </dependency>
     </dependencies>
     <build>
+        <sourceDirectory>src</sourceDirectory>
+        <testSourceDirectory>test</testSourceDirectory>
         <resources>
+            <!-- Satu-satunya salinan aset: folder Assets/ di root. -->
             <resource>
-                <directory>src/main/resources</directory>
+                <directory>Assets</directory>
+                <targetPath>Assets</targetPath>
             </resource>
-            <!-- Package the one canonical schema file; do not duplicate it. -->
+            <!-- Satu-satunya sumber skema: database/kucekin.sql, dikemas sebagai /db/kucekin.sql. -->
             <resource>
                 <directory>database</directory>
                 <targetPath>db</targetPath>
@@ -53,7 +57,7 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
-                <configuration><mainClass>com.kucekin.Main</mainClass></configuration>
+                <configuration><mainClass>Main</mainClass></configuration>
             </plugin>
         </plugins>
     </build>

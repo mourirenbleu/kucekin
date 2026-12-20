@@ -52,7 +52,7 @@ Kode program disusun dengan pemisahan tanggung jawab agar antarmuka, proses peng
 
 `Main.java` merupakan titik awal program. Ketika aplikasi dijalankan, bagian ini memulai proses aplikasi dan membuka tampilan awal, yaitu halaman login.
 
-### 2. Konfigurasi dan inisialisasi database (`config/`)
+### 2. Konfigurasi dan inisialisasi database (`src/db/`)
 
 - `DatabaseConnection.java` menangani pembuatan koneksi antara aplikasi Java dan MySQL berdasarkan `config/db.properties`.
 - `DatabaseInitializer.java` menyiapkan database dan tabel yang dibutuhkan, serta data awal seperti akun demo dan layanan awal.
@@ -132,52 +132,37 @@ Komponen UI menerima tindakan pengguna, memanggil service layer, lalu menampilka
 
 Ubah password akun demo sebelum aplikasi digunakan untuk data sungguhan. Hash SHA-256 pada proyek ini hanya untuk kebutuhan demonstrasi perkuliahan, belum merupakan rancangan autentikasi produksi.
 
-## Struktur Source Code
+## Struktur Folder
+
+Kedalaman folder sengaja dibuat dangkal: semua kode ada langsung di bawah `src/` (nama package = nama folder), tanpa `src/main/java/com/kucekin/`.
 
 ```text
-src/main/java/com/kucekin/
-├── Main.java
-├── config/
-│   ├── DatabaseConnection.java
-│   └── DatabaseInitializer.java
-├── dao/
-│   ├── UserDAO.java
-│   ├── CustomerDAO.java
-│   ├── ServiceDAO.java
-│   ├── OrderDAO.java
-│   ├── PaymentDAO.java
-│   └── ReportDAO.java
-├── model/
-│   ├── User.java, Administrator.java, Staff.java, UserRole.java
-│   ├── Customer.java
-│   ├── LaundryService.java, RegularWash.java, ExpressWash.java, DryCleaning.java
-│   ├── PricingUnit.java, ServiceType.java
-│   ├── Order.java, OrderDetail.java, OrderStatus.java
-│   └── Payment.java, PaymentStatus.java, PaymentMethod.java
-├── exception/
-│   ├── KucekException.java, ValidationException.java
-│   ├── AuthenticationException.java, PermissionDeniedException.java
-│   └── InvalidOrderStatusException.java
-├── service/
-│   ├── AuthService.java, OrderService.java
-│   ├── CustomerService.java, CatalogService.java
-│   ├── InputValidator.java, OrderCodeGenerator.java
-│   └── PasswordUtil.java
-├── ui/
-│   ├── LoginFrame.java, MainFrame.java, DashboardPanel.java
-│   ├── CustomerPanel.java, ServicePanel.java, OrderPanel.java
-│   └── PaymentPanel.java, ReportPanel.java, UserManagementPanel.java
-└── util/
-    ├── UIUtils.java
-    ├── ReceiptPrintable.java
-    └── ReceiptPrinter.java
+kucekin/
+├── Assets/                 logo.png, login-illustration.png (satu-satunya salinan aset)
+├── config/                 db.properties (koneksi MySQL)
+├── database/               kucekin.sql (satu-satunya sumber skema)
+├── src/
+│   ├── Main.java           titik awal aplikasi
+│   ├── db/                 DatabaseConnection, DatabaseInitializer
+│   ├── dao/                UserDAO, CustomerDAO, ServiceDAO, OrderDAO, PaymentDAO, ReportDAO
+│   ├── model/              User, Administrator, Staff, Customer, LaundryService (+ 3 jenis), Order, Payment, enum
+│   ├── exception/          KucekException dan turunannya
+│   ├── service/            AuthService, OrderService, CustomerService, CatalogService, InputValidator, ...
+│   ├── ui/                 LoginFrame, MainFrame, dan semua panel
+│   └── util/               UIUtils, ReceiptPrintable, ReceiptPrinter
+├── test/                   unit test; struktur folder sama dengan src/ (db, model, service, util)
+├── pom.xml
+├── run.bat / run.sh
+└── README.md
 ```
+
+Folder `config/` di root hanya berisi pengaturan koneksi. Kode koneksi database ada di package `db` (`src/db/`).
 
 `database/kucekin.sql` adalah satu-satunya sumber skema. Inisialisasi otomatis membacanya (sebagai resource `/db/kucekin.sql` pada hasil build Maven), dan file yang sama dapat dijalankan manual di MySQL bila diperlukan.
 
 ## Menjalankan Test
 
-Unit test JUnit 5 berada di `src/test/java` dan tidak membutuhkan MySQL, GUI, atau printer fisik:
+Unit test JUnit 5 berada di `test/` dan tidak membutuhkan MySQL, GUI, atau printer fisik:
 
 ```bash
 mvn test
