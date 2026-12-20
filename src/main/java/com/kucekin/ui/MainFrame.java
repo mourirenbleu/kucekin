@@ -23,6 +23,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicTabbedPaneUI;
 
 import com.kucekin.model.User;
+import com.kucekin.model.UserRole;
 import com.kucekin.util.UIUtils;
 
 public class MainFrame extends JFrame {
@@ -31,6 +32,7 @@ public class MainFrame extends JFrame {
     private final CustomerPanel customerPanel;
     private final ServicePanel servicePanel;
     private final OrderPanel orderPanel;
+    private final PaymentPanel paymentPanel;
     private final ReportPanel reportPanel;
     private final UserManagementPanel userManagementPanel;
     private final JTabbedPane tabs = new JTabbedPane();
@@ -38,7 +40,6 @@ public class MainFrame extends JFrame {
     public MainFrame(User user) {
         this.user = user;
         this.customerPanel = new CustomerPanel(user);
-        this.orderPanel = new OrderPanel(user);
         setTitle("Kucek.in | Laundry Management");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1120, 720));
@@ -53,13 +54,19 @@ public class MainFrame extends JFrame {
         tabs.addTab("Pelanggan", UIUtils.icon("customers", UIUtils.AMBER, 18), customerPanel);
 
         servicePanel = user.canManageServices() ? new ServicePanel(user) : null;
+        boolean isCashier = user.getRole() == UserRole.STAFF;
+        orderPanel = isCashier ? new OrderPanel(user) : null;
+        paymentPanel = isCashier ? new PaymentPanel() : null;
         reportPanel = user.canViewReports() ? new ReportPanel(user) : null;
         userManagementPanel = user.canManageUsers() ? new UserManagementPanel(user) : null;
         if (servicePanel != null) {
             tabs.addTab("Layanan", UIUtils.icon("services", UIUtils.AMBER, 18), servicePanel);
         }
 
-        tabs.addTab("Pesanan", UIUtils.icon("orders", UIUtils.AMBER, 18), orderPanel);
+        if (orderPanel != null) {
+            tabs.addTab("Pesanan", UIUtils.icon("orders", UIUtils.AMBER, 18), orderPanel);
+            tabs.addTab("Pembayaran", UIUtils.icon("payments", UIUtils.AMBER, 18), paymentPanel);
+        }
         if (reportPanel != null) {
             tabs.addTab("Laporan", UIUtils.icon("reports", UIUtils.AMBER, 18), reportPanel);
         }
@@ -178,6 +185,7 @@ public class MainFrame extends JFrame {
         else if (c instanceof CustomerPanel p) p.refreshData();
         else if (c instanceof ServicePanel p) p.refreshData();
         else if (c instanceof OrderPanel p) p.refreshData();
+        else if (c instanceof PaymentPanel p) p.refreshData();
         else if (c instanceof ReportPanel p) p.refreshData();
         else if (c instanceof UserManagementPanel p) p.refreshData();
     }
