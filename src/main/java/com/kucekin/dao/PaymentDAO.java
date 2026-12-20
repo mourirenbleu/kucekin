@@ -24,9 +24,11 @@ public class PaymentDAO implements OrderService.PaymentStore {
                 }
                 if ("PAID".equals(status)) throw new KucekException("Pesanan ini sudah dibayar.");
                 if (payment.getAmountPaid().compareTo(total) != 0) throw new ValidationException("Nominal pembayaran harus sama dengan total pesanan.");
-                try (PreparedStatement ps = c.prepareStatement("INSERT INTO payments(order_id,amount_paid,payment_date,payment_method) VALUES(?,?,?,?)")) {
+                try (PreparedStatement ps = c.prepareStatement("INSERT INTO payments(order_id,amount_paid,payment_date,payment_method,cash_received,change_amount) VALUES(?,?,?,?,?,?)")) {
                     ps.setInt(1, payment.getOrderId()); ps.setBigDecimal(2, payment.getAmountPaid());
                     ps.setTimestamp(3, Timestamp.valueOf(payment.getPaymentDate())); ps.setString(4, payment.getPaymentMethod().name());
+                    if (payment.getCashReceived() == null) ps.setNull(5, Types.DECIMAL); else ps.setBigDecimal(5, payment.getCashReceived());
+                    if (payment.getChangeAmount() == null) ps.setNull(6, Types.DECIMAL); else ps.setBigDecimal(6, payment.getChangeAmount());
                     ps.executeUpdate();
                 }
                 try (PreparedStatement ps = c.prepareStatement("UPDATE orders SET payment_status='PAID' WHERE order_id=?")) {
@@ -54,7 +56,10 @@ public class PaymentDAO implements OrderService.PaymentStore {
         return result;
     }
     private Payment map(ResultSet rs) throws SQLException {
-        return new Payment(rs.getInt("payment_id"), rs.getInt("order_id"), rs.getBigDecimal("amount_paid"),
+        Payment payment = new Payment(rs.getInt("payment_id"), rs.getInt("order_id"), rs.getBigDecimal("amount_paid"),
                 rs.getTimestamp("payment_date").toLocalDateTime(), PaymentMethod.valueOf(rs.getString("payment_method")));
+        payment.setCashReceived(rs.getBigDecimal("cash_received"));
+        payment.setChangeAmount(rs.getBigDecimal("change_amount"));
+        return payment;
     }
 }

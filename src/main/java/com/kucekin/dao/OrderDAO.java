@@ -76,13 +76,22 @@ public class OrderDAO implements OrderService.OrderStore {
     }
 
     public Order findById(int orderId) throws SQLException {
-        String sql = "SELECT o.*,c.customer_name,c.phone_number AS customer_phone,u.full_name AS staff_name FROM orders o " +
-                "JOIN customers c ON o.customer_id=c.customer_id JOIN users u ON o.staff_id=u.user_id WHERE o.order_id=?";
+        String sql = "SELECT o.*,c.customer_name,c.phone_number AS customer_phone,u.full_name AS staff_name, " +
+                "p.payment_method AS saved_payment_method,p.cash_received AS saved_cash_received, " +
+                "p.change_amount AS saved_change_amount,p.payment_date AS saved_payment_date " +
+                "FROM orders o JOIN customers c ON o.customer_id=c.customer_id " +
+                "JOIN users u ON o.staff_id=u.user_id LEFT JOIN payments p ON p.order_id=o.order_id WHERE o.order_id=?";
         try (Connection c = DatabaseConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return null;
                 Order order = mapOrder(rs);
+                String savedMethod = rs.getString("saved_payment_method");
+                if (savedMethod != null) order.setPaymentMethod(PaymentMethod.valueOf(savedMethod));
+                order.setCashReceived(rs.getBigDecimal("saved_cash_received"));
+                order.setChangeAmount(rs.getBigDecimal("saved_change_amount"));
+                Timestamp paymentTimestamp = rs.getTimestamp("saved_payment_date");
+                if (paymentTimestamp != null) order.setPaymentDate(paymentTimestamp.toLocalDateTime());
                 order.setDetails(findDetails(c, orderId));
                 return order;
             }

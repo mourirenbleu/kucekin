@@ -45,26 +45,26 @@ import javax.swing.table.JTableHeader;
  */
 public final class UIUtils {
     // Brand palette supplied for the Kucek.in project.
-    public static final Color SKY_BLUE = new Color(0xA9DDF2);
-    public static final Color ROYAL_BLUE = new Color(0x477DB8);
+    public static final Color SKY_BLUE = new Color(0xF3F6FB);
+    public static final Color ROYAL_BLUE = new Color(0x5267D8);
     public static final Color AMBER = new Color(0xFFBD59);
 
     // Supporting shades. White is reserved for small input/readability areas.
-    public static final Color NAVY = new Color(0x193B5A);
+    public static final Color NAVY = new Color(0x202B46);
     public static final Color PRIMARY = ROYAL_BLUE;
     public static final Color PRIMARY_HOVER = new Color(0x35699F);
-    public static final Color LIGHT_BLUE = new Color(0xC9EAF8);
-    public static final Color CARD_BLUE = new Color(0xD5EFFA);
-    public static final Color CARD_ALT = new Color(0xBFE4F5);
-    public static final Color INPUT_SURFACE = new Color(0xF3FAFE);
+    public static final Color LIGHT_BLUE = new Color(0xE7EBFF);
+    public static final Color CARD_BLUE = new Color(0xFFFFFF);
+    public static final Color CARD_ALT = new Color(0xF0F2FF);
+    public static final Color INPUT_SURFACE = new Color(0xF7F8FC);
     public static final Color AMBER_SOFT = new Color(0xFFE9C7);
     public static final Color AMBER_TEXT = new Color(0x674000);
     public static final Color BACKGROUND = SKY_BLUE;
     public static final Color SURFACE = CARD_BLUE;
-    public static final Color TEXT = new Color(0x183B59);
-    public static final Color MUTED = new Color(0x3F6988);
-    public static final Color BORDER = new Color(0x78B6D3);
-    public static final Color TABLE_GRID = new Color(0xA9D4E8);
+    public static final Color TEXT = new Color(0x202B46);
+    public static final Color MUTED = new Color(0x78839C);
+    public static final Color BORDER = new Color(0xE1E5EF);
+    public static final Color TABLE_GRID = new Color(0xE8EBF2);
     public static final Color SUCCESS = new Color(0x26765C);
     public static final Color DANGER = new Color(0xA83F48);
     public static final Color WHITE = new Color(0xFFFFFF);

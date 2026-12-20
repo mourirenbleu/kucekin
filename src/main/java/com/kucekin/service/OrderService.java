@@ -137,9 +137,10 @@ public class OrderService {
                     "Uang diterima tidak boleh kurang dari total pembayaran.");
         }
         Payment payment = new Payment(0, orderId, total, clock.get(), method);
-        payment.setCashReceived(tendered);
-        payment.setChangeAmount(method == PaymentMethod.CASH
-                ? tendered.subtract(total) : BigDecimal.ZERO);
+        if (method == PaymentMethod.CASH) {
+            payment.setCashReceived(tendered);
+            payment.setChangeAmount(tendered.subtract(total));
+        }
         paymentStore.recordPayment(payment);
         order.setPaymentStatus(PaymentStatus.PAID);
         return payment;

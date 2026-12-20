@@ -75,13 +75,17 @@ public class ReceiptPrinter implements ReceiptPrintable {
 
         text.append(separator()).append('\n');
         appendAmount(text, "TOTAL", order.getTotalPrice());
-        appendField(text, "Pembayaran", order.getPaymentStatus() == null ? "-" : order.getPaymentStatus().getLabel());
+        appendField(text, "Status Pembayaran", order.getPaymentStatus() == null ? "-" : order.getPaymentStatus().getLabel());
         appendField(text, "Metode Bayar", order.getPaymentMethod() == null ? "-" : order.getPaymentMethod().getLabel());
-        if (order.getCashReceived() != null) {
+        if (order.getPaymentDate() != null) {
+            appendField(text, "Waktu Bayar", order.getPaymentDate().format(DATE_TIME));
+        }
+        if (order.getPaymentMethod() == com.kucekin.model.PaymentMethod.CASH
+                && order.getCashReceived() != null) {
             appendAmount(text, "Uang diterima", order.getCashReceived());
             appendAmount(text, "Kembalian", order.getChangeAmount());
         }
-        appendField(text, "Status", order.getOrderStatus() == null ? "-" : order.getOrderStatus().getLabel());
+        appendField(text, "Status Pesanan", order.getOrderStatus() == null ? "-" : order.getOrderStatus().getLabel());
         if (order.getNotes() != null && !order.getNotes().isBlank()) {
             appendField(text, "Catatan", order.getNotes().trim());
         }

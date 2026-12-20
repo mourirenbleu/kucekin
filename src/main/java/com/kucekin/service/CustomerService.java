@@ -16,6 +16,11 @@ public class CustomerService {
         void deleteById(int customerId) throws SQLException;
         Customer findById(int customerId) throws SQLException;
         List<Customer> findAll() throws SQLException;
+        default List<Customer> findInactive() throws SQLException { return List.of(); }
+        default void setActive(int customerId, boolean active) throws SQLException {
+            if (!active) deleteById(customerId);
+            else throw new UnsupportedOperationException("Reaktivasi pelanggan belum didukung oleh penyimpanan ini.");
+        }
     }
 
     private final CustomerStore store;
@@ -24,6 +29,11 @@ public class CustomerService {
     public CustomerService(CustomerStore store) { this.store = store; }
 
     public List<Customer> listCustomers() throws SQLException { return store.findAll(); }
+    public List<Customer> listInactiveCustomers() throws SQLException { return store.findInactive(); }
+    public void reactivateCustomer(int customerId) throws SQLException {
+        InputValidator.requirePositiveId(customerId, "Pelanggan");
+        store.setActive(customerId, true);
+    }
     public Customer findCustomer(int customerId) throws SQLException {
         InputValidator.requirePositiveId(customerId, "Pelanggan");
         return store.findById(customerId);
@@ -40,6 +50,6 @@ public class CustomerService {
             throw new PermissionDeniedException("Anda tidak memiliki izin menonaktifkan pelanggan.");
         }
         InputValidator.requirePositiveId(customerId, "Pelanggan");
-        store.deleteById(customerId);
+        store.setActive(customerId, false);
     }
 }

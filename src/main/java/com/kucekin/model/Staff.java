@@ -7,6 +7,6 @@ public class Staff extends User {
     @Override public String getDashboardType() { return "STAFF"; }
     @Override public boolean canManageUsers() { return false; }
     @Override public boolean canViewReports() { return false; }
-    @Override public boolean canDeleteCustomer() { return false; }
+    @Override public boolean canDeleteCustomer() { return true; }
     @Override public boolean canManageServices() { return false; }
 }

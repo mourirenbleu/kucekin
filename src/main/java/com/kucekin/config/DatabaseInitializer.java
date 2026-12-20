@@ -37,8 +37,28 @@ public final class DatabaseInitializer {
                 statement.execute(sql);
             }
         }
+        migratePaymentCashColumns();
         seedUsers();
         seedServices();
+    }
+
+
+    /** Adds cash tender/change columns to databases created by older versions. */
+    private static void migratePaymentCashColumns() throws Exception {
+        try (Connection c = DatabaseConnection.getConnection(); Statement st = c.createStatement()) {
+            if (!columnExists(c, "payments", "cash_received")) {
+                st.executeUpdate("ALTER TABLE payments ADD COLUMN cash_received DECIMAL(14,2) NULL");
+            }
+            if (!columnExists(c, "payments", "change_amount")) {
+                st.executeUpdate("ALTER TABLE payments ADD COLUMN change_amount DECIMAL(14,2) NULL");
+            }
+        }
+    }
+
+    private static boolean columnExists(Connection c, String table, String column) throws Exception {
+        try (ResultSet rs = c.getMetaData().getColumns(c.getCatalog(), null, table, column)) {
+            return rs.next();
+        }
     }
 
     static String loadSchema() throws IOException {

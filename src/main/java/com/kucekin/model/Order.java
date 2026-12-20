@@ -19,6 +19,7 @@ public class Order {
     private PaymentMethod paymentMethod;
     private BigDecimal cashReceived;
     private BigDecimal changeAmount;
+    private LocalDateTime paymentDate;
     private String staffName;
     private String notes;
     private List<OrderDetail> details = new ArrayList<>();
@@ -59,6 +60,8 @@ public class Order {
     public void setCashReceived(BigDecimal cashReceived) { this.cashReceived = cashReceived; }
     public BigDecimal getChangeAmount() { return changeAmount; }
     public void setChangeAmount(BigDecimal changeAmount) { this.changeAmount = changeAmount; }
+    public LocalDateTime getPaymentDate() { return paymentDate; }
+    public void setPaymentDate(LocalDateTime paymentDate) { this.paymentDate = paymentDate; }
     public void setCustomerName(String customerName) { this.customerName = customerName; }
     public String getStaffName() { return staffName; }
     public void setStaffName(String staffName) { this.staffName = staffName; }
