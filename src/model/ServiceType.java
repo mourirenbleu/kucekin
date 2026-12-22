@@ -5,7 +5,6 @@ import exception.ValidationException;
 import java.math.BigDecimal;
 import java.util.Locale;
 
-/** Canonical laundry service categories persisted in {@code services.service_type}. */
 public enum ServiceType {
     REGULAR("Reguler"),
     EXPRESS("Express"),
@@ -17,7 +16,6 @@ public enum ServiceType {
 
     public String getLabel() { return label; }
 
-    /** Creates the polymorphic service implementation for this type. */
     public LaundryService create(int id, String name, PricingUnit unit,
                                  BigDecimal price, BigDecimal fee, int estimatedDays) {
         return switch (this) {
@@ -27,7 +25,6 @@ public enum ServiceType {
         };
     }
 
-    /** Parses the database value, accepting a few obvious legacy aliases. */
     public static ServiceType fromDatabase(String value) {
         if (value == null || value.isBlank()) {
             throw new ValidationException("Jenis layanan wajib diisi.");

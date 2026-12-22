@@ -17,10 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Formats and prints customer receipts. {@link #formatReceipt(Order)} is pure
- * text generation, so receipt content can be unit-tested without a printer.
- */
 public class ReceiptPrinter implements ReceiptPrintable {
     static final int RECEIPT_WIDTH = 42;
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
@@ -63,9 +59,6 @@ public class ReceiptPrinter implements ReceiptPrintable {
                     + " x " + rupiah(detail.getUnitPriceSnapshot()), "");
             BigDecimal fee = zeroIfNull(detail.getAdditionalFeeSnapshot());
             if (fee.signum() != 0) appendAmount(text, "  Biaya tambahan", fee);
-            // Pricing rules (minimum quantity, express surcharge, dry-cleaning
-            // handling) can make the subtotal differ from qty x price + fee.
-            // Show that difference explicitly so the receipt arithmetic adds up.
             BigDecimal simpleTotal = zeroIfNull(detail.getQuantity())
                     .multiply(zeroIfNull(detail.getUnitPriceSnapshot())).add(fee);
             BigDecimal adjustment = zeroIfNull(detail.getSubtotal()).subtract(simpleTotal);

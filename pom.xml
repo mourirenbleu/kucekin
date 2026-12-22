@@ -27,12 +27,10 @@
         <sourceDirectory>src</sourceDirectory>
         <testSourceDirectory>test</testSourceDirectory>
         <resources>
-            <!-- Satu-satunya salinan aset: folder Assets/ di root. -->
             <resource>
                 <directory>Assets</directory>
                 <targetPath>Assets</targetPath>
             </resource>
-            <!-- Satu-satunya sumber skema: database/kucekin.sql, dikemas sebagai /db/kucekin.sql. -->
             <resource>
                 <directory>database</directory>
                 <targetPath>db</targetPath>

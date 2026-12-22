@@ -3,10 +3,6 @@ package model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Dry-cleaning pricing: fractional quantities are billed as whole items and a
- * 10% delicate-handling charge is applied before the additional fee.
- */
 public class DryCleaning extends LaundryService {
     static final BigDecimal DELICATE_HANDLING_RATE = new BigDecimal("0.10");
 

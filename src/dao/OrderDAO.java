@@ -124,11 +124,6 @@ public class OrderDAO implements OrderService.OrderStore {
         }
     }
 
-    /**
-     * Atomically reserves the next daily sequence number. The upsert locks the
-     * date row inside the order transaction, so concurrent cashiers cannot
-     * receive the same code; the UNIQUE constraint on orders is the backstop.
-     */
     private String reserveOrderCode(Connection c, LocalDate date) throws SQLException {
         String upsert = "INSERT INTO order_code_sequences(sequence_date,last_number) VALUES(?,LAST_INSERT_ID(1)) "
                 + "ON DUPLICATE KEY UPDATE last_number=LAST_INSERT_ID(last_number+1)";

@@ -12,10 +12,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
-/**
- * The single home for input rules. Swing panels collect raw values and call
- * these methods (usually through a service) instead of duplicating checks.
- */
 public final class InputValidator {
     private static final Pattern PHONE = Pattern.compile("^[+0-9][0-9\\s\\-()]{7,29}$");
     private static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9._-]{3,60}$");

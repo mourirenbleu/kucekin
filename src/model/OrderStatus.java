@@ -1,6 +1,5 @@
 package model;
 
-/** Sequential laundry order lifecycle. {@link #PICKED_UP} is terminal. */
 public enum OrderStatus {
     RECEIVED("Antrean"), WASHING("Dicuci"), IRONING("Disetrika"),
     READY_FOR_PICKUP("Siap Diambil"), PICKED_UP("Sudah Diambil");
@@ -11,13 +10,11 @@ public enum OrderStatus {
 
     public String getLabel() { return label; }
 
-    /** Returns the only permitted next status, or {@code null} when terminal. */
     public OrderStatus next() {
         int nextOrdinal = ordinal() + 1;
         return nextOrdinal < values().length ? values()[nextOrdinal] : null;
     }
 
-    /** A transition is valid only to the immediate next lifecycle stage. */
     public boolean canMoveTo(OrderStatus target) {
         return target != null && target == next();
     }

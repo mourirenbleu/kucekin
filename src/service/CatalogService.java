@@ -8,7 +8,6 @@ import model.User;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Laundry-service catalogue use cases with centralized validation/permissions. */
 public class CatalogService {
     public interface ServiceStore {
         void insert(LaundryService service) throws SQLException;

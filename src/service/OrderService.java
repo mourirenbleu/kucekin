@@ -20,10 +20,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * Order and payment use cases. The DAO remains responsible for transactions and
- * for atomically reserving the sequential order code inside that transaction.
- */
 public class OrderService {
     public interface OrderStore {
         int createOrder(Order order, List<OrderDetail> details) throws SQLException;
@@ -71,7 +67,6 @@ public class OrderService {
 
     public List<Order> listOrders() throws SQLException { return orderStore.findAll(); }
 
-    /** Returns only orders that have not been paid; used by the cashier payment screen. */
     public List<Order> listUnpaidOrders() throws SQLException { return orderStore.findUnpaidOrders(); }
 
     public Order findOrder(int orderId) throws SQLException {
@@ -112,17 +107,11 @@ public class OrderService {
         order.setOrderStatus(target);
     }
 
-    /** Backward-compatible overload: non-cash callers pay the exact total. */
     public Payment recordPayment(int orderId, PaymentMethod method) throws SQLException {
         Order order = findOrder(orderId);
         return recordPayment(orderId, method, order.getTotalPrice());
     }
 
-    /**
-     * Records full payment. For cash, cashReceived is the tendered amount;
-     * amountPaid remains the order total because the database stores the
-     * amount applied to the invoice, not the physical notes handed over.
-     */
     public Payment recordPayment(int orderId, PaymentMethod method,
                                  BigDecimal cashReceived) throws SQLException {
         Order order = findOrder(orderId);

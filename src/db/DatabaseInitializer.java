@@ -18,11 +18,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Initializes the database from the one canonical schema file,
- * {@code database/kucekin.sql} (packaged as {@code /db/kucekin.sql}).
- * Do not copy table definitions into Java; edit that SQL file instead.
- */
 public final class DatabaseInitializer {
     private static final String SCHEMA_RESOURCE = "/db/kucekin.sql";
     private static final Path SCHEMA_FILE = Path.of("database", "kucekin.sql");
@@ -42,8 +37,6 @@ public final class DatabaseInitializer {
         seedServices();
     }
 
-
-    /** Adds cash tender/change columns to databases created by older versions. */
     private static void migratePaymentCashColumns() throws Exception {
         try (Connection c = DatabaseConnection.getConnection(); Statement st = c.createStatement()) {
             if (!columnExists(c, "payments", "cash_received")) {
@@ -68,11 +61,6 @@ public final class DatabaseInitializer {
         return Files.readString(SCHEMA_FILE, StandardCharsets.UTF_8);
     }
 
-    /**
-     * Splits the canonical schema into executable statements. CREATE DATABASE
-     * and USE are skipped because the configured database is already selected;
-     * they remain in the file so it can also be run manually in MySQL.
-     */
     static List<String> splitStatements(String schema) {
         List<String> statements = new ArrayList<>();
         StringBuilder current = new StringBuilder();

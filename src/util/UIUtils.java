@@ -38,18 +38,11 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
-/**
- * Centralized visual theme and reusable Swing helpers for Kucek.in.
- * Brand colors are intentionally prominent: Sky Blue for the workspace,
- * Royal Blue for navigation/actions, and Amber for important highlights.
- */
 public final class UIUtils {
-    // Brand palette supplied for the Kucek.in project.
     public static final Color SKY_BLUE = new Color(0xF3F6FB);
     public static final Color ROYAL_BLUE = new Color(0x5267D8);
     public static final Color AMBER = new Color(0xFFBD59);
 
-    // Supporting shades. White is reserved for small input/readability areas.
     public static final Color NAVY = new Color(0x202B46);
     public static final Color PRIMARY = ROYAL_BLUE;
     public static final Color PRIMARY_HOVER = new Color(0x35699F);
@@ -69,7 +62,6 @@ public final class UIUtils {
     public static final Color DANGER = new Color(0xA83F48);
     public static final Color WHITE = new Color(0xFFFFFF);
 
-    // Backward-compatible aliases used by existing screens.
     public static final Color BLUE = ROYAL_BLUE;
 
     private static final Font BODY_FONT = new Font("SansSerif", Font.PLAIN, 13);
@@ -81,7 +73,6 @@ public final class UIUtils {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception ignored) {
-            // Swing's default Look & Feel remains usable if the system one fails.
         }
 
         UIManager.put("Panel.background", SURFACE);
@@ -290,7 +281,6 @@ public final class UIUtils {
                 return new ImageIcon(image);
             }
         } catch (Exception ignored) {
-            // Fall back to a generated placeholder below.
         }
 
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
@@ -313,7 +303,6 @@ public final class UIUtils {
         return new ImageIcon(image);
     }
 
-    /** Lightweight custom vector icons so no external icon library is required. */
     public static Icon icon(String name, Color color, int size) {
         return new Icon() {
             @Override public int getIconWidth() { return size; }

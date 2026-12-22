@@ -106,17 +106,14 @@ public class MainFrame extends JFrame {
 
             @Override protected void paintTabBorder(Graphics graphics, int placement, int index,
                     int x, int y, int width, int height, boolean selected) {
-                // Rounded background above replaces the default square tab border.
             }
 
             @Override protected void paintContentBorder(Graphics graphics, int placement, int selectedIndex) {
-                // The content panels own their blue background and spacing.
             }
 
             @Override protected void paintFocusIndicator(Graphics graphics, int placement,
                     Rectangle[] rects, int index, Rectangle iconRect, Rectangle textRect,
                     boolean selected) {
-                // No focus outline; the selected Royal Blue tab is the focus indicator.
             }
         });
     }

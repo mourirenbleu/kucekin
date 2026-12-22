@@ -8,7 +8,6 @@ import model.User;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Customer use cases; validation and delete permission live here, not in Swing. */
 public class CustomerService {
     public interface CustomerStore {
         void insert(Customer customer) throws SQLException;

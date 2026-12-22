@@ -358,8 +358,6 @@ public class OrderPanel extends JPanel {
                         "Pesanan Belum Lunas", JOptionPane.INFORMATION_MESSAGE);
                 return;
             }
-            // Payment details are loaded from the saved payment record by OrderDAO,
-            // so reprinting does not ask the cashier to enter payment a second time.
             new ReceiptPrinter().printReceipt(order);
         });
     }

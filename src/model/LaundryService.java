@@ -5,11 +5,6 @@ import exception.ValidationException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * A laundry service. Each subclass owns a genuinely different pricing rule:
- * regular wash has a minimum/rounding rule, express adds a priority surcharge,
- * and dry cleaning bills whole items plus a delicate-handling percentage.
- */
 public abstract class LaundryService {
     private int serviceId;
     private String serviceName;

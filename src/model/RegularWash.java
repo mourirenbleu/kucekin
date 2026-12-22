@@ -3,10 +3,6 @@ package model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Regular pricing: quantity is rounded up to the next 0.5 unit and a minimum
- * of 2 billable units applies, then the configured additional fee is added.
- */
 public class RegularWash extends LaundryService {
     static final BigDecimal MINIMUM_BILLABLE_QUANTITY = new BigDecimal("2");
     private static final BigDecimal ROUNDING_STEP = new BigDecimal("0.5");

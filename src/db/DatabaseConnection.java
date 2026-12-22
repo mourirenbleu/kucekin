@@ -10,10 +10,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Properties;
 
-/**
- * Creates MySQL connections from {@code config/db.properties}.
- * This class was referenced by every DAO but missing from the repository.
- */
 public final class DatabaseConnection {
     private static final Path CONFIG_PATH = Path.of("config", "db.properties");
     private static volatile Properties cachedProperties;
@@ -27,7 +23,6 @@ public final class DatabaseConnection {
         return DriverManager.getConnection(url, username(properties), password(properties));
     }
 
-    /** Creates the configured database when a fresh MySQL installation has none yet. */
     public static void ensureDatabaseExists() throws SQLException {
         Properties properties = properties();
         String database = databaseName(properties);

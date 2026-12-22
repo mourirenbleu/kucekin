@@ -10,7 +10,6 @@ import model.UserRole;
 import java.sql.SQLException;
 import java.util.List;
 
-/** Authentication and user-management use cases, including permission checks. */
 public class AuthService {
     public interface UserStore {
         User login(String username, String password) throws SQLException;

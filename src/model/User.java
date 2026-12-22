@@ -27,7 +27,6 @@ public abstract class User {
     public void setRole(UserRole role) { this.role = role; }
     public abstract String getDashboardType();
 
-    /** Polymorphic permission checks; callers must not branch on role for these. */
     public abstract boolean canManageUsers();
     public abstract boolean canViewReports();
     public abstract boolean canDeleteCustomer();

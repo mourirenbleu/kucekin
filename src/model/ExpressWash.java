@@ -2,10 +2,6 @@ package model;
 
 import java.math.BigDecimal;
 
-/**
- * Express pricing: the variable price receives a 25% priority surcharge,
- * then the configured additional fee is added. No minimum quantity applies.
- */
 public class ExpressWash extends LaundryService {
     static final BigDecimal PRIORITY_MULTIPLIER = new BigDecimal("1.25");
 
