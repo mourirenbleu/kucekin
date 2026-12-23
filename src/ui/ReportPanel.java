@@ -9,6 +9,7 @@ import java.awt.event.MouseWheelListener;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -16,6 +17,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -38,7 +40,12 @@ public class ReportPanel extends JPanel {
     private final ReportDAO dao=new ReportDAO();
     private final JSpinner startField=dateSpinner(LocalDate.now().withDayOfMonth(1));
     private final JSpinner endField=dateSpinner(LocalDate.now());
-    private final JLabel revenueLabel=new JLabel("Rp 0");
+    private final JLabel revenueLabel=new JLabel("-");
+    private final JLabel periodLabel = new JLabel("Pilih periode laporan.");
+    private final JButton generateButton = UIUtils.button("Tampilkan Laporan");
+    private boolean loading;
+
+    private record ReportData(BigDecimal revenue, Object[][] counts) {}
     private final DefaultTableModel model=new DefaultTableModel(new Object[]{"Status Pesanan","Jumlah"},0){@Override public boolean isCellEditable(int r,int c){return false;}};
     private final JTable table=new JTable(model);
     private static JSpinner dateSpinner(LocalDate initial){
@@ -46,8 +53,8 @@ public class ReportPanel extends JPanel {
         JSpinner spinner=new JSpinner(new SpinnerDateModel(d,null,null,Calendar.DAY_OF_MONTH));
         JSpinner.DateEditor editor=new JSpinner.DateEditor(spinner,"yyyy-MM-dd");
         spinner.setEditor(editor);
-        // Tema global memberi padding besar pada Spinner/TextField sehingga tombol panah
-        // dan teks terjepit; atur ulang agar panah ▲▼ cukup besar untuk diklik.
+        editor.getFormat().setLenient(false);
+        editor.getTextField().setFocusLostBehavior(JFormattedTextField.PERSIST);
         spinner.setBorder(BorderFactory.createLineBorder(UIUtils.BORDER));
         JTextField tf=editor.getTextField();
         tf.setFont(new Font("SansSerif",Font.PLAIN,13));
@@ -91,8 +98,9 @@ public class ReportPanel extends JPanel {
         filter.add(new JLabel("Sampai "));
         filter.add(endField);
 
-        JButton generate=UIUtils.button("Tampilkan Laporan");
-        filter.add(generate);
+        filter.add(generateButton);
+        periodLabel.setForeground(UIUtils.MUTED);
+        filter.add(periodLabel);
         content.add(filter,BorderLayout.NORTH);
 
         JPanel center=new JPanel(new GridLayout(1,2,14,0));
@@ -123,20 +131,65 @@ public class ReportPanel extends JPanel {
         center.add(statuses);
         content.add(center,BorderLayout.CENTER);
         add(content,BorderLayout.CENTER);
-        generate.addActionListener(e->generateReport());refreshData();
+        generateButton.addActionListener(e -> generateReport());
+        refreshData();
     }
     
-    public void refreshData(){generateReport();}
-    private void generateReport(){
-        try{
-            if(!currentUser.canViewReports())throw new PermissionDeniedException("Anda tidak memiliki izin melihat laporan.");
-            InputValidator.ReportPeriod period=InputValidator.parseReportPeriod(toLocalDate(startField).toString(),toLocalDate(endField).toString());
-            LocalDate start=period.start(),end=period.end();
-            UIUtils.runAsync(this,()->{
-                BigDecimal revenue=dao.getRevenueByPeriod(start,end);Object[][] counts=new Object[OrderStatus.values().length][2];int i=0;
-                for(OrderStatus status:OrderStatus.values()){counts[i][0]=status.getLabel();counts[i][1]=dao.getOrderCountByStatusForPeriod(status,start,end);i++;}
-                return new Object[]{revenue,counts};
-            },result->{revenueLabel.setText(UIUtils.rupiah((BigDecimal)result[0]));model.setRowCount(0);for(Object[] row:(Object[][])result[1])model.addRow(row);});
-        }catch(Exception ex){UIUtils.error(this,ex);}
+    public void refreshData() {
+        generateReport();
+    }
+
+    private void setLoading(boolean value) {
+        loading = value;
+        generateButton.setEnabled(!value);
+        generateButton.setText(value ? "Memuat Laporan..." : "Tampilkan Laporan");
+        startField.setEnabled(!value);
+        endField.setEnabled(!value);
+    }
+
+    private void generateReport() {
+        if (loading) return;
+        try {
+            if (!currentUser.canViewReports()) {
+                throw new PermissionDeniedException("Anda tidak memiliki izin melihat laporan.");
+            }
+
+            startField.commitEdit();
+            endField.commitEdit();
+            InputValidator.ReportPeriod period = InputValidator.parseReportPeriod(
+                    toLocalDate(startField).toString(), toLocalDate(endField).toString());
+            LocalDate start = period.start();
+            LocalDate end = period.end();
+            setLoading(true);
+            periodLabel.setText("Memuat data periode...");
+            revenueLabel.setText("-");
+            model.setRowCount(0);
+
+            UIUtils.runAsync(this, () -> loadReport(start, end), result -> {
+                revenueLabel.setText(UIUtils.rupiah(result.revenue()));
+                for (Object[] row : result.counts()) model.addRow(row);
+                periodLabel.setText("Periode: " + start + " s.d. " + end);
+                setLoading(false);
+            }, error -> {
+                periodLabel.setText("Gagal memuat laporan.");
+                setLoading(false);
+                UIUtils.error(this, error);
+            });
+        } catch (ParseException ex) {
+            UIUtils.error(this, new IllegalArgumentException("Format tanggal harus YYYY-MM-DD dan tanggal harus valid."));
+        } catch (Exception ex) {
+            UIUtils.error(this, ex);
+        }
+    }
+
+    private ReportData loadReport(LocalDate start, LocalDate end) throws java.sql.SQLException {
+        BigDecimal revenue = dao.getRevenueByPeriod(start, end);
+        OrderStatus[] statuses = OrderStatus.values();
+        Object[][] counts = new Object[statuses.length][2];
+        for (int i = 0; i < statuses.length; i++) {
+            counts[i][0] = statuses[i].getLabel();
+            counts[i][1] = dao.getOrderCountByStatusForPeriod(statuses[i], start, end);
+        }
+        return new ReportData(revenue, counts);
     }
 }

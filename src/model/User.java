@@ -19,6 +19,8 @@ public abstract class User {
     public abstract boolean canManageUsers();
     public abstract boolean canViewReports();
     public abstract boolean canDeleteCustomer();
+
+    public boolean canManageCustomers() { return role == UserRole.STAFF; }
     public abstract boolean canManageServices();
 
     public int getUserId() { return userId; }

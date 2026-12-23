@@ -6,6 +6,7 @@ import model.LaundryService;
 import model.User;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CatalogService {
@@ -25,6 +26,14 @@ public class CatalogService {
     public List<LaundryService> listServices(boolean includeInactive) throws SQLException {
         return store.findAll(includeInactive);
     }
+    public List<LaundryService> listInactiveServices() throws SQLException {
+        List<LaundryService> inactive = new ArrayList<>();
+        for (LaundryService service : store.findAll(true)) {
+            if (!service.isActive()) inactive.add(service);
+        }
+        return inactive;
+    }
+
     public void createService(User actor, LaundryService service) throws SQLException {
         requireCanManageServices(actor);
         store.insert(InputValidator.validateService(service));

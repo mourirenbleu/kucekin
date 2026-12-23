@@ -29,25 +29,35 @@ public class CustomerService {
 
     public List<Customer> listCustomers() throws SQLException { return store.findAll(); }
     public List<Customer> listInactiveCustomers() throws SQLException { return store.findInactive(); }
-    public void reactivateCustomer(int customerId) throws SQLException {
+    public void reactivateCustomer(User actor, int customerId) throws SQLException {
+        requireCanManageCustomers(actor);
         setCustomerActive(customerId, true);
     }
     public Customer findCustomer(int customerId) throws SQLException {
         InputValidator.requirePositiveId(customerId, "Pelanggan");
         return store.findById(customerId);
     }
-    public void createCustomer(Customer customer) throws SQLException {
+    public void createCustomer(User actor, Customer customer) throws SQLException {
+        requireCanManageCustomers(actor);
         store.insert(InputValidator.validateCustomer(customer));
     }
-    public void updateCustomer(Customer customer) throws SQLException {
+    public void updateCustomer(User actor, Customer customer) throws SQLException {
+        requireCanManageCustomers(actor);
         if (customer != null) InputValidator.requirePositiveId(customer.getCustomerId(), "Pelanggan");
         store.update(InputValidator.validateCustomer(customer));
     }
     public void deactivateCustomer(User actor, int customerId) throws SQLException {
-        if (actor == null || !actor.canDeleteCustomer()) {
+        requireCanManageCustomers(actor);
+        if (!actor.canDeleteCustomer()) {
             throw new PermissionDeniedException("Anda tidak memiliki izin menonaktifkan pelanggan.");
         }
         setCustomerActive(customerId, false);
+    }
+
+    private void requireCanManageCustomers(User actor) {
+        if (actor == null || !actor.canManageCustomers()) {
+            throw new PermissionDeniedException("Hanya Kasir yang dapat mengelola data pelanggan.");
+        }
     }
 
     private void setCustomerActive(int customerId, boolean active) throws SQLException {

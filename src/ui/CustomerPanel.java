@@ -54,13 +54,18 @@ public class CustomerPanel extends JPanel {
         JPanel header = panel(new BorderLayout());
         JPanel text = panel(new GridLayout(2, 1));
         text.add(UIUtils.heading("Data Pelanggan"));
-        JLabel sub = new JLabel("Kelola pelanggan aktif dan lihat kembali pelanggan yang dinonaktifkan.");
+        JLabel sub = new JLabel(currentUser.canManageCustomers()
+                ? "Kelola pelanggan aktif dan nonaktif."
+                : "Lihat data pelanggan aktif dan nonaktif.");
         sub.setForeground(UIUtils.MUTED);
         text.add(sub);
         JPanel actions = panel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        for (JButton button : new JButton[]{addButton, editButton, toggleButton, archiveButton}) {
-            actions.add(button);
+        if (currentUser.canManageCustomers()) {
+            actions.add(addButton);
+            actions.add(editButton);
+            actions.add(toggleButton);
         }
+        actions.add(archiveButton);
         header.add(text, BorderLayout.WEST);
         header.add(actions, BorderLayout.EAST);
         return header;
@@ -101,9 +106,9 @@ public class CustomerPanel extends JPanel {
     }
 
     private void updateViewControls() {
-        addButton.setEnabled(!showingInactive);
-        editButton.setEnabled(!showingInactive);
-        toggleButton.setEnabled(currentUser.canDeleteCustomer());
+        addButton.setEnabled(currentUser.canManageCustomers() && !showingInactive);
+        editButton.setEnabled(currentUser.canManageCustomers() && !showingInactive);
+        toggleButton.setEnabled(currentUser.canManageCustomers() && currentUser.canDeleteCustomer());
         archiveButton.setText(showingInactive ? "Kembali ke Pelanggan Aktif" : "Lihat Pelanggan Nonaktif");
         toggleButton.setText(showingInactive ? "Aktifkan Kembali" : "Nonaktifkan");
     }
@@ -139,7 +144,7 @@ public class CustomerPanel extends JPanel {
     }
 
     private void showForm(Customer existing) {
-        if (showingInactive) return;
+        if (!currentUser.canManageCustomers() || showingInactive) return;
         boolean isNew = existing == null;
         JTextField name = new JTextField(isNew ? "" : existing.getCustomerName(), 22);
         JTextField phone = new JTextField(isNew ? "" : existing.getPhoneNumber(), 22);
@@ -153,14 +158,14 @@ public class CustomerPanel extends JPanel {
         if (answer != JOptionPane.OK_OPTION) return;
         Customer c = new Customer(isNew ? 0 : existing.getCustomerId(), name.getText(), phone.getText(), address.getText());
         UIUtils.runAsync(this, () -> {
-            if (isNew) customerService.createCustomer(c);
-            else customerService.updateCustomer(c);
+            if (isNew) customerService.createCustomer(currentUser, c);
+            else customerService.updateCustomer(currentUser, c);
             return true;
         }, result -> refreshData());
     }
 
     private void toggleActive() {
-        if (!currentUser.canDeleteCustomer()) return;
+        if (!currentUser.canManageCustomers() || !currentUser.canDeleteCustomer()) return;
         Customer c = selectedCustomer();
         if (c == null) return;
         boolean reactivate = showingInactive;
@@ -169,7 +174,7 @@ public class CustomerPanel extends JPanel {
                 "Konfirmasi Perubahan Status", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (answer != JOptionPane.YES_OPTION) return;
         UIUtils.runAsync(this, () -> {
-            if (reactivate) customerService.reactivateCustomer(c.getCustomerId());
+            if (reactivate) customerService.reactivateCustomer(currentUser, c.getCustomerId());
             else customerService.deactivateCustomer(currentUser, c.getCustomerId());
             return true;
         }, result -> {

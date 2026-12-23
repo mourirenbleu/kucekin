@@ -1,6 +1,7 @@
 package dao;
 
 import db.DatabaseConnection;
+import exception.ValidationException;
 import model.*;
 import service.AuthService;
 import service.PasswordUtil;
@@ -25,12 +26,23 @@ public class UserDAO implements AuthService.UserStore {
 
     @Override
     public List<User> findAll() throws SQLException {
-        String sql = "SELECT * FROM users WHERE is_active=TRUE ORDER BY full_name";
+        return findByActive(true);
+    }
+
+    @Override
+    public List<User> findInactive() throws SQLException {
+        return findByActive(false);
+    }
+
+    private List<User> findByActive(boolean active) throws SQLException {
+        String sql = "SELECT * FROM users WHERE is_active=? ORDER BY full_name";
         List<User> users = new ArrayList<>();
         try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) users.add(map(rs));
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setBoolean(1, active);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) users.add(map(rs));
+            }
         }
         return users;
     }
@@ -50,22 +62,40 @@ public class UserDAO implements AuthService.UserStore {
 
     @Override
     public void deactivate(int userId) throws SQLException {
-        String sql = "UPDATE users SET is_active=FALSE WHERE user_id=? AND role='STAFF'";
+        setActive(userId, false);
+    }
+
+    @Override
+    public void activate(int userId) throws SQLException {
+        setActive(userId, true);
+    }
+
+    private void setActive(int userId, boolean active) throws SQLException {
+        String sql = "UPDATE users SET is_active=? WHERE user_id=? AND role='STAFF' AND is_active<>?";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, userId);
-            ps.executeUpdate();
+            ps.setBoolean(1, active);
+            ps.setInt(2, userId);
+            ps.setBoolean(3, active);
+            if (ps.executeUpdate() != 1) {
+                throw new ValidationException("Status akun tidak berubah. Muat ulang daftar pengguna.");
+            }
         }
     }
 
     @Override
     public void resetPassword(int userId, String newPassword) throws SQLException {
-        String sql = "UPDATE users SET password_hash=? WHERE user_id=?";
+        String hash = PasswordUtil.hash(newPassword);
+        String sql = "UPDATE users SET password_hash=? WHERE user_id=? AND role='STAFF' "
+                + "AND is_active=TRUE AND password_hash<>?";
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, PasswordUtil.hash(newPassword));
+            ps.setString(1, hash);
             ps.setInt(2, userId);
-            ps.executeUpdate();
+            ps.setString(3, hash);
+            if (ps.executeUpdate() != 1) {
+                throw new ValidationException("Password tidak berubah. Pastikan akun aktif dan password baru berbeda.");
+            }
         }
     }
 
