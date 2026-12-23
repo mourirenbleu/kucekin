@@ -27,15 +27,16 @@ public abstract class LaundryService {
     public abstract ServiceType getServiceType();
     public abstract BigDecimal calculatePrice(BigDecimal quantity);
 
-    protected final BigDecimal requirePositiveQuantity(BigDecimal quantity) {
-        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
+    protected final BigDecimal calculateStandardPrice(BigDecimal quantity) {
+        if (quantity == null || quantity.signum() <= 0) {
             throw new ValidationException("Jumlah harus lebih dari 0.");
         }
-        return quantity;
-    }
+        if (pricingUnit == PricingUnit.ITEM && quantity.stripTrailingZeros().scale() > 0) {
+            throw new ValidationException("Jumlah layanan per item harus berupa bilangan bulat.");
+        }
 
-    protected final BigDecimal money(BigDecimal value) {
-        return value.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal total = unitPrice.multiply(quantity).add(additionalFee);
+        return total.setScale(2, RoundingMode.HALF_UP);
     }
 
     public int getServiceId() { return serviceId; }
@@ -54,6 +55,11 @@ public abstract class LaundryService {
     public void setActive(boolean active) { this.active = active; }
 
     @Override public String toString() {
-        return serviceName + " (Rp " + unitPrice.toPlainString() + "/" + pricingUnit.getLabel() + ")";
+        String price = "Rp " + unitPrice.stripTrailingZeros().toPlainString()
+                + "/" + pricingUnit.getLabel();
+        if (additionalFee.signum() > 0) {
+            price += " + Rp " + additionalFee.stripTrailingZeros().toPlainString();
+        }
+        return serviceName + " (" + price + ")";
     }
 }

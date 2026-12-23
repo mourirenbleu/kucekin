@@ -4,6 +4,7 @@ import dao.OrderDAO;
 import dao.PaymentDAO;
 import exception.InvalidOrderStatusException;
 import exception.KucekException;
+import exception.ValidationException;
 import model.Customer;
 import model.LaundryService;
 import model.Order;
@@ -60,8 +61,9 @@ public class OrderService {
         OrderDetail detail = new OrderDetail(0, 0, service.getServiceId(), service.getServiceName(),
                 quantity, service.getUnitPrice(), service.getAdditionalFee(), subtotal,
                 service.getPricingUnit().name());
-        order.setDetails(List.of(detail));
-        orderStore.createOrder(order, order.getDetails());
+        List<OrderDetail> details = List.of(detail);
+        order.setDetails(details);
+        orderStore.createOrder(order, details);
         return order;
     }
 
@@ -77,9 +79,7 @@ public class OrderService {
     }
 
     public Order advanceStatus(int orderId, OrderStatus target) throws SQLException {
-        Order order = findOrder(orderId);
-        transition(order, target);
-        return order;
+        return transition(findOrder(orderId), target);
     }
 
     public Order advanceToNextStatus(int orderId) throws SQLException {
@@ -88,11 +88,10 @@ public class OrderService {
         if (next == null) {
             throw new InvalidOrderStatusException("Pesanan sudah selesai dan tidak dapat diperbarui lagi.");
         }
-        transition(order, next);
-        return order;
+        return transition(order, next);
     }
 
-    private void transition(Order order, OrderStatus target) throws SQLException {
+    private Order transition(Order order, OrderStatus target) throws SQLException {
         OrderStatus current = order.getOrderStatus();
         if (!current.canMoveTo(target)) {
             String targetLabel = target == null ? "-" : target.getLabel();
@@ -105,30 +104,35 @@ public class OrderService {
         }
         orderStore.updateStatus(order.getOrderId(), target);
         order.setOrderStatus(target);
+        return order;
     }
 
     public Payment recordPayment(int orderId, PaymentMethod method) throws SQLException {
         Order order = findOrder(orderId);
-        return recordPayment(orderId, method, order.getTotalPrice());
+        return savePayment(order, method, order.getTotalPrice());
     }
 
-    public Payment recordPayment(int orderId, PaymentMethod method,
-                                 BigDecimal cashReceived) throws SQLException {
-        Order order = findOrder(orderId);
-        InputValidator.validatePayment(orderId, order.getTotalPrice(), method);
+    public Payment recordPayment(int orderId, PaymentMethod method, BigDecimal cashReceived) throws SQLException {
+        return savePayment(findOrder(orderId), method, cashReceived);
+    }
+
+    private Payment savePayment(Order order, PaymentMethod method, BigDecimal cashReceived) throws SQLException {
+        int orderId = order.getOrderId();
+        BigDecimal total = order.getTotalPrice();
+        InputValidator.validatePayment(orderId, total, method);
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
             throw new KucekException("Pesanan ini sudah dibayar.");
         }
-        BigDecimal total = order.getTotalPrice();
-        BigDecimal tendered = method == PaymentMethod.CASH ? cashReceived : total;
-        if (tendered == null || tendered.compareTo(total) < 0) {
-            throw new exception.ValidationException(
-                    "Uang diterima tidak boleh kurang dari total pembayaran.");
+
+        boolean cash = method == PaymentMethod.CASH;
+        if (cash && (cashReceived == null || cashReceived.compareTo(total) < 0)) {
+            throw new ValidationException("Uang diterima tidak boleh kurang dari total pembayaran.");
         }
+
         Payment payment = new Payment(0, orderId, total, clock.get(), method);
-        if (method == PaymentMethod.CASH) {
-            payment.setCashReceived(tendered);
-            payment.setChangeAmount(tendered.subtract(total));
+        if (cash) {
+            payment.setCashReceived(cashReceived);
+            payment.setChangeAmount(cashReceived.subtract(total));
         }
         paymentStore.recordPayment(payment);
         order.setPaymentStatus(PaymentStatus.PAID);

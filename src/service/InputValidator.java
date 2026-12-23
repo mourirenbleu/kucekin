@@ -22,13 +22,8 @@ public final class InputValidator {
     public record ReportPeriod(LocalDate start, LocalDate end) {}
 
     public static String requireText(String value, String field, int maxLength) {
-        if (value == null || value.isBlank()) {
-            throw new ValidationException(field + " wajib diisi.");
-        }
-        String normalized = value.trim();
-        if (normalized.length() > maxLength) {
-            throw new ValidationException(field + " maksimal " + maxLength + " karakter.");
-        }
+        String normalized = optionalText(value, field, maxLength);
+        if (normalized == null) throw new ValidationException(field + " wajib diisi.");
         return normalized;
     }
 
@@ -49,7 +44,7 @@ public final class InputValidator {
         if (customer == null) throw new ValidationException("Data pelanggan wajib diisi.");
         String name = requireText(customer.getCustomerName(), "Nama pelanggan", 120);
         String phone = requireText(customer.getPhoneNumber(), "Nomor telepon", 30);
-        long digits = phone.chars().filter(Character::isDigit).count();
+        int digits = countDigits(phone);
         if (!PHONE.matcher(phone).matches() || digits < 8 || digits > 15) {
             throw new ValidationException("Nomor telepon tidak valid.");
         }
@@ -59,17 +54,33 @@ public final class InputValidator {
         return customer;
     }
 
+    private static int countDigits(String text) {
+        int count = 0;
+        for (char c : text.toCharArray()) {
+            if (Character.isDigit(c)) count++;
+        }
+        return count;
+    }
+
+    private static void requireNonNegative(BigDecimal amount, String field) {
+        if (amount == null || amount.signum() < 0) {
+            throw new ValidationException(field + " tidak boleh negatif.");
+        }
+    }
+
+    private static void requirePositive(BigDecimal amount, String field) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new ValidationException(field + " harus lebih dari 0.");
+        }
+    }
+
     public static LaundryService validateService(LaundryService service) {
         if (service == null) throw new ValidationException("Data layanan wajib diisi.");
         service.setServiceName(requireText(service.getServiceName(), "Nama layanan", 120));
         if (service.getServiceType() == null) throw new ValidationException("Jenis layanan wajib dipilih.");
         if (service.getPricingUnit() == null) throw new ValidationException("Satuan harga wajib dipilih.");
-        if (service.getUnitPrice() == null || service.getUnitPrice().signum() < 0) {
-            throw new ValidationException("Harga per satuan tidak boleh negatif.");
-        }
-        if (service.getAdditionalFee() == null || service.getAdditionalFee().signum() < 0) {
-            throw new ValidationException("Biaya tambahan tidak boleh negatif.");
-        }
+        requireNonNegative(service.getUnitPrice(), "Harga per satuan");
+        requireNonNegative(service.getAdditionalFee(), "Biaya tambahan");
         if (service.getEstimatedDays() < 1 || service.getEstimatedDays() > 30) {
             throw new ValidationException("Estimasi pengerjaan harus antara 1 dan 30 hari.");
         }
@@ -113,9 +124,7 @@ public final class InputValidator {
     }
 
     public static BigDecimal validateQuantity(BigDecimal quantity, LaundryService service) {
-        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ValidationException("Jumlah harus lebih dari 0.");
-        }
+        requirePositive(quantity, "Jumlah");
         if (quantity.compareTo(MAX_QUANTITY) > 0) {
             throw new ValidationException("Jumlah maksimal " + MAX_QUANTITY.toPlainString() + ".");
         }
@@ -142,9 +151,7 @@ public final class InputValidator {
 
     public static void validatePayment(int orderId, BigDecimal amount, PaymentMethod method) {
         requirePositiveId(orderId, "Pesanan");
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ValidationException("Nominal pembayaran harus lebih dari 0.");
-        }
+        requirePositive(amount, "Nominal pembayaran");
         if (method == null) throw new ValidationException("Metode pembayaran wajib dipilih.");
     }
 

@@ -4,11 +4,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Payment {
-    private int paymentId;
-    private int orderId;
-    private BigDecimal amountPaid;
-    private LocalDateTime paymentDate;
-    private PaymentMethod paymentMethod;
+    private final int paymentId;
+    private final int orderId;
+    private final BigDecimal amountPaid;
+    private final LocalDateTime paymentDate;
+    private final PaymentMethod paymentMethod;
+
     private BigDecimal cashReceived;
     private BigDecimal changeAmount;
 
@@ -25,6 +26,7 @@ public class Payment {
     public BigDecimal getAmountPaid() { return amountPaid; }
     public LocalDateTime getPaymentDate() { return paymentDate; }
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
+
     public BigDecimal getCashReceived() { return cashReceived; }
     public void setCashReceived(BigDecimal cashReceived) { this.cashReceived = cashReceived; }
     public BigDecimal getChangeAmount() { return changeAmount; }

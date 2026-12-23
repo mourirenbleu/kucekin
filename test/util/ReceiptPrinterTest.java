@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ReceiptPrinterTest {
-    @Test void receiptShowsCodeAdjustmentTotalAndWrappedNotes() {
+    @Test void receiptContainsOrderInformation() {
         Order order = new Order(1, "KCK-20261218-0001", 5, 2,
                 LocalDateTime.of(2026, 12, 18, 10, 30), new BigDecimal("33000"),
                 OrderStatus.RECEIVED, PaymentStatus.UNPAID);
@@ -30,11 +30,13 @@ class ReceiptPrinterTest {
         assertTrue(receipt.contains("Penyesuaian layanan"));
         assertTrue(receipt.contains("TOTAL"));
         assertTrue(receipt.contains("Belum Lunas"));
-        assertTrue(receipt.lines().allMatch(line -> line.length() <= ReceiptPrinter.RECEIPT_WIDTH),
-                () -> "Receipt line too wide:\n" + receipt);
+        for (String line : receipt.split("\\R")) {
+            assertTrue(line.length() <= ReceiptPrinter.RECEIPT_WIDTH,
+                    "Baris struk terlalu panjang: " + line);
+        }
     }
 
-    @Test void receiptHandlesMissingOptionalValues() {
+    @Test void receiptHandlesEmptyData() {
         Order order = new Order(1, null, 5, 2, null, BigDecimal.ZERO,
                 OrderStatus.RECEIVED, PaymentStatus.UNPAID);
         String receipt = new ReceiptPrinter().formatReceipt(order);

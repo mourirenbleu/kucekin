@@ -13,9 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class InputValidatorTest {
-    @Test void customerIsNormalizedAndPhoneChecked() {
-        Customer customer = InputValidator.validateCustomer(
-                new Customer(0, "  Budi  ", " +62 812-3456-7890 ", "  Mataram "));
+    @Test void validateCustomerData() {
+        Customer input = new Customer(0, "  Budi  ", " +62 812-3456-7890 ", "  Mataram ");
+        Customer customer = InputValidator.validateCustomer(input);
         assertEquals("Budi", customer.getCustomerName());
         assertEquals("+62 812-3456-7890", customer.getPhoneNumber());
         assertEquals("Mataram", customer.getAddress());
@@ -26,7 +26,7 @@ class InputValidatorTest {
                 new Customer(0, " ", "081234567890", null)));
     }
 
-    @Test void serviceRulesAreCentralized() {
+    @Test void validateServiceData() {
         RegularWash service = new RegularWash(0, " Reguler ", PricingUnit.KG,
                 new BigDecimal("7000"), BigDecimal.ZERO, 3);
         assertEquals("Reguler", InputValidator.validateService(service).getServiceName());
@@ -36,7 +36,7 @@ class InputValidatorTest {
         assertThrows(ValidationException.class, () -> InputValidator.validateService(negative));
     }
 
-    @Test void quantityParsingSupportsIndonesianDecimalCommaAndItemRule() {
+    @Test void validateQuantity() {
         assertEquals(new BigDecimal("1.5"), InputValidator.parseQuantity("1,5"));
         assertThrows(ValidationException.class, () -> InputValidator.parseQuantity("abc"));
 
@@ -46,7 +46,7 @@ class InputValidatorTest {
                 () -> InputValidator.validateQuantity(new BigDecimal("1.5"), itemService));
     }
 
-    @Test void loginAndReportPeriodValidation() {
+    @Test void validateLoginAndReportDates() {
         assertEquals("admin", InputValidator.validateLogin(" admin ", "secret"));
         assertThrows(ValidationException.class, () -> InputValidator.validateLogin("admin", " "));
         assertThrows(ValidationException.class,

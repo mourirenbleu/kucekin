@@ -2,27 +2,29 @@ package model;
 
 import org.junit.jupiter.api.Test;
 
+import static model.OrderStatus.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OrderStatusTest {
-    @Test void nextWalksTheWholeLifecycle() {
-        assertEquals(OrderStatus.WASHING, OrderStatus.RECEIVED.next());
-        assertEquals(OrderStatus.IRONING, OrderStatus.WASHING.next());
-        assertEquals(OrderStatus.READY_FOR_PICKUP, OrderStatus.IRONING.next());
-        assertEquals(OrderStatus.PICKED_UP, OrderStatus.READY_FOR_PICKUP.next());
-        assertNull(OrderStatus.PICKED_UP.next());
-        assertTrue(OrderStatus.PICKED_UP.isTerminal());
+    @Test void statusAdvancesInOrder() {
+        assertEquals(WASHING, RECEIVED.next());
+        assertEquals(IRONING, WASHING.next());
+        assertEquals(READY_FOR_PICKUP, IRONING.next());
+        assertEquals(PICKED_UP, READY_FOR_PICKUP.next());
+        assertNull(PICKED_UP.next());
+        assertTrue(PICKED_UP.isTerminal());
     }
 
-    @Test void onlyImmediateNextTransitionIsAllowed() {
-        assertTrue(OrderStatus.RECEIVED.canMoveTo(OrderStatus.WASHING));
-        assertFalse(OrderStatus.RECEIVED.canMoveTo(OrderStatus.RECEIVED));
-        assertFalse(OrderStatus.RECEIVED.canMoveTo(OrderStatus.IRONING));
-        assertFalse(OrderStatus.WASHING.canMoveTo(OrderStatus.RECEIVED));
-        assertFalse(OrderStatus.PICKED_UP.canMoveTo(OrderStatus.RECEIVED));
-        assertFalse(OrderStatus.RECEIVED.canMoveTo(null));
+    @Test void rejectInvalidTransitions() {
+        assertTrue(RECEIVED.canMoveTo(WASHING));
+        assertFalse(RECEIVED.canMoveTo(RECEIVED));
+        assertFalse(RECEIVED.canMoveTo(IRONING));
+        assertFalse(WASHING.canMoveTo(RECEIVED));
+        assertFalse(PICKED_UP.canMoveTo(RECEIVED));
+        assertFalse(RECEIVED.canMoveTo(null));
     }
 }

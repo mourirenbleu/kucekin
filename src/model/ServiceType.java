@@ -29,7 +29,8 @@ public enum ServiceType {
         if (value == null || value.isBlank()) {
             throw new ValidationException("Jenis layanan wajib diisi.");
         }
-        String normalized = value.trim().toUpperCase(Locale.ROOT).replace('-', '_').replace(' ', '_');
+        String normalized = value.trim().toUpperCase(Locale.ROOT)
+                .replace('-', '_').replace(' ', '_');
         return switch (normalized) {
             case "REGULAR", "REGULAR_WASH" -> REGULAR;
             case "EXPRESS", "EXPRESS_WASH" -> EXPRESS;

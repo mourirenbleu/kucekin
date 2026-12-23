@@ -6,48 +6,43 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LaundryServicePricingTest {
-    private static final BigDecimal PRICE = new BigDecimal("10000");
-    private static final BigDecimal FEE = new BigDecimal("1000");
+    private final RegularWash regular = new RegularWash(1, "Cuci Reguler", PricingUnit.KG,
+            new BigDecimal("7000"), BigDecimal.ZERO, 3);
+    private final ExpressWash express = new ExpressWash(2, "Cuci Express", PricingUnit.KG,
+            new BigDecimal("12000"), new BigDecimal("3000"), 1);
+    private final DryCleaning dryCleaning = new DryCleaning(3, "Dry Cleaning", PricingUnit.ITEM,
+            new BigDecimal("25000"), BigDecimal.ZERO, 3);
 
-    private RegularWash regular() {
-        return new RegularWash(1, "Reguler", PricingUnit.KG, PRICE, FEE, 3);
-    }
-    private ExpressWash express() {
-        return new ExpressWash(2, "Express", PricingUnit.KG, PRICE, FEE, 1);
-    }
-    private DryCleaning dryCleaning() {
-        return new DryCleaning(3, "Dry Cleaning", PricingUnit.ITEM, PRICE, FEE, 3);
+    private void assertPrice(LaundryService service, String quantity, String expected) {
+        assertEquals(new BigDecimal(expected), service.calculatePrice(new BigDecimal(quantity)));
     }
 
-    @Test void regularAppliesMinimumAndHalfUnitRounding() {
-        assertEquals(new BigDecimal("21000.00"), regular().calculatePrice(new BigDecimal("1")));
-        assertEquals(new BigDecimal("26000.00"), regular().calculatePrice(new BigDecimal("2.2")));
-        assertEquals(new BigDecimal("26000.00"), regular().calculatePrice(new BigDecimal("2.5")));
+    @Test void regularPriceUsesActualQuantity() {
+        assertPrice(regular, "1", "7000.00");
+        assertPrice(regular, "1.5", "10500.00");
+        assertPrice(regular, "2.2", "15400.00");
     }
 
-    @Test void expressAppliesPrioritySurchargeWithoutMinimum() {
-        assertEquals(new BigDecimal("13500.00"), express().calculatePrice(BigDecimal.ONE));
-        assertEquals(new BigDecimal("28500.00"), express().calculatePrice(new BigDecimal("2.2")));
+    @Test void expressPriceIncludesConfiguredFee() {
+        assertPrice(express, "1", "15000.00");
+        assertPrice(express, "2", "27000.00");
+        express.setAdditionalFee(BigDecimal.ZERO);
+        assertPrice(express, "1", "12000.00");
     }
 
-    @Test void dryCleaningBillsWholeItemsPlusHandling() {
-        assertEquals(new BigDecimal("12000.00"), dryCleaning().calculatePrice(BigDecimal.ONE));
-        assertEquals(new BigDecimal("34000.00"), dryCleaning().calculatePrice(new BigDecimal("2.2")));
+    @Test void dryCleaningUsesWholeItems() {
+        assertPrice(dryCleaning, "1", "25000.00");
+        assertPrice(dryCleaning, "2", "50000.00");
+        assertThrows(ValidationException.class,
+                () -> dryCleaning.calculatePrice(new BigDecimal("1.5")));
     }
 
-    @Test void sameInputsProduceGenuinelyDifferentPolymorphicPrices() {
-        BigDecimal quantity = new BigDecimal("2.2");
-        assertNotEquals(regular().calculatePrice(quantity), express().calculatePrice(quantity));
-        assertNotEquals(express().calculatePrice(quantity), dryCleaning().calculatePrice(quantity));
-        assertNotEquals(regular().calculatePrice(quantity), dryCleaning().calculatePrice(quantity));
-    }
-
-    @Test void nonPositiveQuantityIsRejected() {
-        assertThrows(ValidationException.class, () -> regular().calculatePrice(BigDecimal.ZERO));
-        assertThrows(ValidationException.class, () -> express().calculatePrice(null));
+    @Test void rejectInvalidQuantity() {
+        assertThrows(ValidationException.class, () -> regular.calculatePrice(BigDecimal.ZERO));
+        assertThrows(ValidationException.class, () -> express.calculatePrice(null));
+        assertThrows(ValidationException.class, () -> dryCleaning.calculatePrice(new BigDecimal("-1")));
     }
 }

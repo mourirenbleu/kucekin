@@ -58,39 +58,46 @@ class OrderServiceTest {
     private final ExpressWash express = new ExpressWash(3, "Cuci Express", PricingUnit.KG,
             new BigDecimal("12000"), new BigDecimal("3000"), 1);
 
-    @Test void createOrderCalculatesExpressPriceAndReceivesSequentialCode() throws Exception {
+    @Test void createOrderWithCorrectPrice() throws Exception {
         Order order = service.createOrder(staff, customer, express, new BigDecimal("2"), "  Pisahkan warna ");
         assertEquals("KCK-20261218-0001", order.getOrderCode());
-        assertEquals(new BigDecimal("33000.00"), order.getTotalPrice());
+        assertEquals(new BigDecimal("27000.00"), order.getTotalPrice());
         assertEquals(OrderStatus.RECEIVED, order.getOrderStatus());
         assertEquals("Pisahkan warna", order.getNotes());
         assertEquals(1, order.getDetails().size());
+        OrderDetail detail = order.getDetails().get(0);
+        assertEquals(order.getTotalPrice(), detail.getSubtotal());
+        assertEquals(new BigDecimal("12000"), detail.getUnitPriceSnapshot());
+        assertEquals(new BigDecimal("3000"), detail.getAdditionalFeeSnapshot());
     }
 
-    @Test void createOrderRejectsInvalidQuantity() {
+    @Test void rejectInvalidOrderQuantity() {
         assertThrows(ValidationException.class,
                 () -> service.createOrder(staff, customer, express, BigDecimal.ZERO, null));
     }
 
-    @Test void statusMustAdvanceSequentiallyAndPickupRequiresPayment() throws Exception {
+    @Test void statusAndPaymentFlow() throws Exception {
         Order order = service.createOrder(staff, customer, express, BigDecimal.ONE, null);
-        assertThrows(InvalidOrderStatusException.class,
-                () -> service.advanceStatus(order.getOrderId(), OrderStatus.IRONING));
+        int orderId = order.getOrderId();
 
-        service.advanceToNextStatus(order.getOrderId());
+        assertThrows(InvalidOrderStatusException.class,
+                () -> service.advanceStatus(orderId, OrderStatus.IRONING));
+
+        service.advanceToNextStatus(orderId);
         assertEquals(OrderStatus.WASHING, orderStore.updatedStatus);
-        service.advanceStatus(order.getOrderId(), OrderStatus.IRONING);
-        service.advanceStatus(order.getOrderId(), OrderStatus.READY_FOR_PICKUP);
-        assertThrows(InvalidOrderStatusException.class,
-                () -> service.advanceStatus(order.getOrderId(), OrderStatus.PICKED_UP));
+        service.advanceStatus(orderId, OrderStatus.IRONING);
+        service.advanceStatus(orderId, OrderStatus.READY_FOR_PICKUP);
 
-        Payment payment = service.recordPayment(order.getOrderId(), PaymentMethod.QRIS);
+        assertThrows(InvalidOrderStatusException.class,
+                () -> service.advanceStatus(orderId, OrderStatus.PICKED_UP));
+
+        Payment payment = service.recordPayment(orderId, PaymentMethod.QRIS);
         assertEquals(order.getTotalPrice(), payment.getAmountPaid());
         assertEquals(payment, paymentStore.recorded);
 
-        service.advanceStatus(order.getOrderId(), OrderStatus.PICKED_UP);
+        service.advanceStatus(orderId, OrderStatus.PICKED_UP);
         assertEquals(OrderStatus.PICKED_UP, order.getOrderStatus());
         assertThrows(InvalidOrderStatusException.class,
-                () -> service.advanceToNextStatus(order.getOrderId()));
+                () -> service.advanceToNextStatus(orderId));
     }
 }

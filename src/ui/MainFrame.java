@@ -1,44 +1,19 @@
 package ui;
 
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Insets;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
-
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
+import java.awt.*;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicTabbedPaneUI;
-
 import model.User;
 import model.UserRole;
 import util.UIUtils;
 
 public class MainFrame extends JFrame {
     private final User user;
-    private final DashboardPanel dashboardPanel = new DashboardPanel();
-    private final CustomerPanel customerPanel;
-    private final ServicePanel servicePanel;
-    private final OrderPanel orderPanel;
-    private final ReportPanel reportPanel;
-    private final UserManagementPanel userManagementPanel;
     private final JTabbedPane tabs = new JTabbedPane();
 
     public MainFrame(User user) {
         this.user = user;
-        this.customerPanel = new CustomerPanel(user);
         setTitle("Kucek.in | Laundry Management");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1120, 720));
@@ -46,33 +21,43 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         getContentPane().setBackground(UIUtils.BACKGROUND);
         setLayout(new BorderLayout());
-
         add(buildTopBar(), BorderLayout.NORTH);
         configureTabs();
-        tabs.addTab("Dashboard", UIUtils.icon("dashboard", UIUtils.AMBER, 18), dashboardPanel);
-        tabs.addTab("Pelanggan", UIUtils.icon("customers", UIUtils.AMBER, 18), customerPanel);
-
-        servicePanel = user.canManageServices() ? new ServicePanel(user) : null;
-        boolean isCashier = user.getRole() == UserRole.STAFF;
-        orderPanel = isCashier ? new OrderPanel(user) : null;
-        reportPanel = user.canViewReports() ? new ReportPanel(user) : null;
-        userManagementPanel = user.canManageUsers() ? new UserManagementPanel(user) : null;
-        if (servicePanel != null) {
-            tabs.addTab("Layanan", UIUtils.icon("services", UIUtils.AMBER, 18), servicePanel);
-        }
-
-        if (orderPanel != null) {
-            tabs.addTab("Pesanan", UIUtils.icon("orders", UIUtils.AMBER, 18), orderPanel);
-        }
-        if (reportPanel != null) {
-            tabs.addTab("Laporan", UIUtils.icon("reports", UIUtils.AMBER, 18), reportPanel);
-        }
-        if (userManagementPanel != null) {
-            tabs.addTab("Pengguna", UIUtils.icon("users", UIUtils.AMBER, 18), userManagementPanel);
-        }
-
+        buildTabs();
         add(tabs, BorderLayout.CENTER);
-        tabs.addChangeListener(e -> refreshCurrentPanel());
+        updateTabColors();
+        tabs.addChangeListener(e -> {
+            updateTabColors();
+            refreshCurrentPanel();
+        });
+    }
+
+    private void buildTabs() {
+        addTab("Dashboard", "dashboard", new DashboardPanel());
+        addTab("Pelanggan", "customers", new CustomerPanel(user));
+        if (user.canManageServices()) {
+            addTab("Layanan", "services", new ServicePanel(user));
+        }
+        if (user.getRole() == UserRole.STAFF) {
+            addTab("Pesanan", "orders", new OrderPanel(user));
+        }
+        if (user.canViewReports()) {
+            addTab("Laporan", "reports", new ReportPanel(user));
+        }
+        if (user.canManageUsers()) {
+            addTab("Pengguna", "users", new UserManagementPanel(user));
+        }
+    }
+
+    private void addTab(String title, String icon, JPanel panel) {
+        tabs.addTab(title, UIUtils.icon(icon, UIUtils.AMBER, 18), panel);
+    }
+
+    private void updateTabColors() {
+        int selected = tabs.getSelectedIndex();
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            tabs.setForegroundAt(i, i == selected ? UIUtils.WHITE : UIUtils.NAVY);
+        }
     }
 
     private void configureTabs() {
@@ -93,29 +78,46 @@ public class MainFrame extends JFrame {
 
             @Override protected void paintTabBackground(Graphics graphics, int placement, int index,
                     int x, int y, int width, int height, boolean selected) {
-                Graphics2D g2 = (Graphics2D) graphics.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(selected ? UIUtils.ROYAL_BLUE : UIUtils.CARD_ALT);
-                g2.fillRoundRect(x + 2, y + 2, width - 4, height - 5, 14, 14);
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(selected ? UIUtils.ROYAL_BLUE : UIUtils.CARD_ALT);
+                g.fillRoundRect(x + 2, y + 2, width - 4, height - 5, 14, 14);
                 if (selected) {
-                    g2.setColor(UIUtils.AMBER);
-                    g2.fillRoundRect(x + 12, y + height - 6, width - 24, 3, 3, 3);
+                    g.setColor(UIUtils.AMBER);
+                    g.fillRoundRect(x + 12, y + height - 6, width - 24, 3, 3, 3);
                 }
-                g2.dispose();
+                g.dispose();
             }
 
-            @Override protected void paintTabBorder(Graphics graphics, int placement, int index,
-                    int x, int y, int width, int height, boolean selected) {
-            }
+            @Override protected void paintTabBorder(Graphics g, int placement, int index,
+                    int x, int y, int width, int height, boolean selected) {}
 
-            @Override protected void paintContentBorder(Graphics graphics, int placement, int selectedIndex) {
-            }
+            @Override protected void paintContentBorder(Graphics g, int placement, int selectedIndex) {}
 
-            @Override protected void paintFocusIndicator(Graphics graphics, int placement,
-                    Rectangle[] rects, int index, Rectangle iconRect, Rectangle textRect,
-                    boolean selected) {
-            }
+            @Override protected void paintFocusIndicator(Graphics g, int placement, Rectangle[] rects,
+                    int index, Rectangle iconRect, Rectangle textRect, boolean selected) {}
         });
+    }
+
+    private JPanel transparentPanel(LayoutManager layout) {
+        JPanel panel = new JPanel(layout);
+        panel.setOpaque(false);
+        return panel;
+    }
+
+    private JPanel textPair(String first, int firstSize, String second, int secondSize, int secondStyle) {
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        JLabel title = new JLabel(first);
+        title.setFont(new Font("SansSerif", Font.BOLD, firstSize));
+        title.setForeground(UIUtils.WHITE);
+        JLabel subtitle = new JLabel(second);
+        subtitle.setFont(new Font("SansSerif", secondStyle, secondSize));
+        subtitle.setForeground(UIUtils.WHITE);
+        panel.add(title);
+        panel.add(subtitle);
+        return panel;
     }
 
     private JPanel buildTopBar() {
@@ -124,62 +126,38 @@ public class MainFrame extends JFrame {
         bar.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 4, 0, UIUtils.AMBER),
                 new EmptyBorder(10, 24, 10, 24)));
-
-        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        brand.setOpaque(false);
-        JLabel logo = new JLabel(UIUtils.imageIcon("/Assets/logo.png", 42, 42));
-        JPanel brandText = new JPanel();
-        brandText.setOpaque(false);
-        brandText.setLayout(new BoxLayout(brandText, BoxLayout.Y_AXIS));
-        JLabel name = new JLabel("Kucek.in");
-        name.setFont(new Font("SansSerif", Font.BOLD, 20));
-        name.setForeground(UIUtils.WHITE);
-        JLabel tagline = new JLabel("LAUNDRY MANAGEMENT");
-        tagline.setFont(new Font("SansSerif", Font.BOLD, 9));
-        tagline.setForeground(UIUtils.WHITE);
-        brandText.add(name);
-        brandText.add(tagline);
-        brand.add(logo);
-        brand.add(brandText);
+        JPanel brand = transparentPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        brand.add(new JLabel(UIUtils.imageIcon("/Assets/logo.png", 42, 42)));
+        brand.add(textPair("Kucek.in", 20, "LAUNDRY MANAGEMENT", 9, Font.BOLD));
         bar.add(brand, BorderLayout.WEST);
 
-        JPanel account = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 3));
-        account.setOpaque(false);
-        JPanel userInfo = new JPanel();
-        userInfo.setOpaque(false);
-        userInfo.setLayout(new BoxLayout(userInfo, BoxLayout.Y_AXIS));
-        JLabel who = new JLabel(user.getFullName());
-        who.setForeground(UIUtils.WHITE);
-        who.setFont(new Font("SansSerif", Font.BOLD, 12));
-        JLabel role = new JLabel(user.getRole().getLabel());
-        role.setForeground(UIUtils.WHITE);
-        role.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        userInfo.add(who);
-        userInfo.add(role);
-
+        JPanel account = transparentPanel(new FlowLayout(FlowLayout.RIGHT, 12, 3));
+        account.add(textPair(user.getFullName(), 12, user.getRole().getLabel(), 11, Font.PLAIN));
         JButton logout = UIUtils.accentButton("Keluar");
         logout.setIcon(UIUtils.icon("logout", UIUtils.NAVY, 16));
         logout.setIconTextGap(7);
-        logout.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, "Keluar dari aplikasi?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
-            if (confirm == JOptionPane.YES_OPTION) {
-                new LoginFrame().setVisible(true);
-                dispose();
-            }
-        });
-        account.add(userInfo);
+        logout.addActionListener(e -> logout());
         account.add(logout);
         bar.add(account, BorderLayout.EAST);
         return bar;
     }
 
+    private void logout() {
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Keluar dari aplikasi?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            new LoginFrame().setVisible(true);
+            dispose();
+        }
+    }
+
     private void refreshCurrentPanel() {
-        Component c = tabs.getSelectedComponent();
-        if (c instanceof DashboardPanel p) p.refreshData();
-        else if (c instanceof CustomerPanel p) p.refreshData();
-        else if (c instanceof ServicePanel p) p.refreshData();
-        else if (c instanceof OrderPanel p) p.refreshData();
-        else if (c instanceof ReportPanel p) p.refreshData();
-        else if (c instanceof UserManagementPanel p) p.refreshData();
+        Component panel = tabs.getSelectedComponent();
+        if (panel instanceof DashboardPanel p) p.refreshData();
+        else if (panel instanceof CustomerPanel p) p.refreshData();
+        else if (panel instanceof ServicePanel p) p.refreshData();
+        else if (panel instanceof OrderPanel p) p.refreshData();
+        else if (panel instanceof ReportPanel p) p.refreshData();
+        else if (panel instanceof UserManagementPanel p) p.refreshData();
     }
 }

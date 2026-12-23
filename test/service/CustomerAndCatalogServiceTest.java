@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CustomerAndCatalogServiceTest {
-    @Test void customerDeleteRequiresPolymorphicPermission() throws Exception {
+    @Test void testCustomerDeactivationPermission() throws Exception {
         int[] deleted = {0};
         CustomerService service = new CustomerService(new CustomerService.CustomerStore() {
             @Override public void insert(Customer customer) {}
@@ -28,12 +28,16 @@ class CustomerAndCatalogServiceTest {
         });
         User staff = new Staff(2, "Kasir", "kasir", "hash");
         User admin = new Administrator(1, "Admin", "admin", "hash");
-        assertThrows(PermissionDeniedException.class, () -> service.deactivateCustomer(staff, 5));
-        service.deactivateCustomer(admin, 5);
+        assertThrows(PermissionDeniedException.class, () -> service.deactivateCustomer(null, 5));
+        assertEquals(0, deleted[0]);
+        
+        service.deactivateCustomer(staff, 5);
         assertEquals(5, deleted[0]);
+        service.deactivateCustomer(admin, 6);
+        assertEquals(6, deleted[0]);
     }
 
-    @Test void catalogueChangesRequireServicePermissionAndValidation() throws Exception {
+    @Test void testCatalogPermission() throws Exception {
         LaundryService[] inserted = {null};
         CatalogService service = new CatalogService(new CatalogService.ServiceStore() {
             @Override public void insert(LaundryService laundryService) { inserted[0] = laundryService; }

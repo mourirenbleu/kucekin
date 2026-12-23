@@ -1,22 +1,8 @@
 package ui;
 
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
-import javax.swing.SwingConstants;
+import java.awt.*;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-
 import service.AuthService;
 import util.UIUtils;
 
@@ -27,55 +13,137 @@ public class LoginFrame extends JFrame {
     private final AuthService authService = new AuthService();
 
     public LoginFrame() {
-        setTitle("Kucek.in | Login"); setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(780, 500); setLocationRelativeTo(null); setResizable(false);
-        JPanel root = new JPanel(new GridLayout(1, 2)); root.setBackground(UIUtils.SKY_BLUE);
-        JPanel brand = new JPanel(); brand.setBackground(UIUtils.ROYAL_BLUE);
-        brand.setLayout(new BoxLayout(brand, BoxLayout.Y_AXIS));
-        brand.setBorder(new EmptyBorder(0, 42, 45, 42));
-        JPanel brandAccent = new JPanel();
-        brandAccent.setBackground(UIUtils.AMBER);
-        brandAccent.setAlignmentX(Component.LEFT_ALIGNMENT);
-        brandAccent.setMaximumSize(new Dimension(Integer.MAX_VALUE, 5));
-        brand.add(brandAccent);
-        brand.add(Box.createVerticalStrut(50));
-        JLabel logo = new JLabel(UIUtils.imageIcon("/Assets/logo.png", 96, 96)); logo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel brandName = new JLabel("Kucek.in"); brandName.setForeground(UIUtils.WHITE); brandName.setFont(new Font("SansSerif", Font.BOLD, 32)); brandName.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel tagline = new JLabel("Laundry management made simple."); tagline.setForeground(UIUtils.WHITE); tagline.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel illustration = new JLabel(UIUtils.imageIcon("/Assets/login-illustration.png", 220, 150)); illustration.setAlignmentX(Component.LEFT_ALIGNMENT);
-        brand.add(logo); brand.add(Box.createVerticalStrut(18)); brand.add(brandName); brand.add(Box.createVerticalStrut(8)); brand.add(tagline); brand.add(Box.createVerticalGlue()); brand.add(illustration);
+        setTitle("Kucek.in | Login");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(780, 500);
+        setLocationRelativeTo(null);
+        setResizable(false);
+        JPanel root = new JPanel(new GridLayout(1, 2));
+        root.setBackground(UIUtils.SKY_BLUE);
+        root.add(buildBrand());
+        root.add(buildForm());
+        setContentPane(root);
+        loginButton.addActionListener(e -> doLogin());
+        passwordField.addActionListener(e -> doLogin());
+    }
 
-        JPanel form = new JPanel(); form.setBackground(UIUtils.CARD_BLUE); form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS)); form.setBorder(new EmptyBorder(76, 45, 45, 45));
-        JLabel welcome = new JLabel("Selamat datang"); welcome.setFont(new Font("SansSerif", Font.BOLD, 25)); welcome.setForeground(UIUtils.NAVY); welcome.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel subtitle = new JLabel("Silakan masuk untuk melanjutkan."); subtitle.setForeground(UIUtils.MUTED); subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        form.add(welcome); form.add(Box.createVerticalStrut(8)); form.add(subtitle); form.add(Box.createVerticalStrut(32));
-        form.add(label("Username", "customers"));
+    private JPanel verticalPanel(Color color, EmptyBorder border) {
+        JPanel panel = new JPanel();
+        panel.setBackground(color);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(border);
+        return panel;
+    }
+
+    private void addLeft(JPanel panel, JComponent component) {
+        component.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.add(component);
+    }
+
+    private JLabel textLabel(String text, Color color, int fontStyle, int size) {
+        JLabel label = new JLabel(text);
+        label.setForeground(color);
+        label.setFont(new Font("SansSerif", fontStyle, size));
+        return label;
+    }
+
+    private void sizeInput(JComponent input) {
+        input.setAlignmentX(Component.LEFT_ALIGNMENT);
+        input.setPreferredSize(new Dimension(300, 42));
+        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+    }
+
+    private JPanel buildBrand() {
+        JPanel brand = verticalPanel(UIUtils.ROYAL_BLUE, new EmptyBorder(0, 42, 45, 42));
+        JPanel accent = new JPanel();
+        accent.setBackground(UIUtils.AMBER);
+        accent.setMaximumSize(new Dimension(Integer.MAX_VALUE, 5));
+        addLeft(brand, accent);
+        brand.add(Box.createVerticalStrut(50));
+        addLeft(brand, new JLabel(UIUtils.imageIcon("/Assets/logo.png", 96, 96)));
+        brand.add(Box.createVerticalStrut(18));
+        addLeft(brand, textLabel("Kucek.in", UIUtils.WHITE, Font.BOLD, 32));
+        brand.add(Box.createVerticalStrut(8));
+        addLeft(brand, textLabel("Laundry management made simple.", UIUtils.WHITE, Font.PLAIN, 13));
+        brand.add(Box.createVerticalGlue());
+        addLeft(brand, new JLabel(UIUtils.imageIcon("/Assets/login-illustration.png", 220, 150)));
+        return brand;
+    }
+
+    private JPanel buildForm() {
+        JPanel form = verticalPanel(UIUtils.CARD_BLUE, new EmptyBorder(76, 45, 45, 45));
+        addLeft(form, textLabel("Selamat datang", UIUtils.NAVY, Font.BOLD, 25));
+        form.add(Box.createVerticalStrut(8));
+        addLeft(form, textLabel("Silakan masuk untuk melanjutkan.", UIUtils.MUTED, Font.PLAIN, 13));
+        form.add(Box.createVerticalStrut(32));
+        addLeft(form, inputLabel("Username", "customers"));
         UIUtils.styleInput(usernameField);
-        usernameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        sizeInput(usernameField);
         form.add(usernameField);
         form.add(Box.createVerticalStrut(17));
-        form.add(label("Password", "lock"));
+        addLeft(form, inputLabel("Password", "lock"));
+        form.add(buildPasswordInput());
+        form.add(Box.createVerticalStrut(25));
+        addLeft(form, loginButton);
+        return form;
+    }
+
+    private JLabel inputLabel(String text, String icon) {
+        JLabel label = textLabel("  " + text, UIUtils.TEXT, Font.BOLD, 12);
+        label.setIcon(UIUtils.icon(icon, UIUtils.ROYAL_BLUE, 17));
+        return label;
+    }
+
+    private JPanel buildPasswordInput() {
         UIUtils.styleInput(passwordField);
-        passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        form.add(passwordField);
-        form.add(Box.createVerticalStrut(25)); loginButton.setAlignmentX(Component.LEFT_ALIGNMENT); form.add(loginButton);
-        root.add(brand); root.add(form); setContentPane(root);
-        loginButton.addActionListener(e -> doLogin()); passwordField.addActionListener(e -> doLogin());
+        char echo = passwordField.getEchoChar();
+        final char masked = echo == 0 ? '\u2022' : echo;
+        passwordField.setEchoChar(masked);
+
+        JPanel input = new JPanel(new BorderLayout());
+        sizeInput(input);
+        input.setBackground(UIUtils.INPUT_SURFACE);
+        input.setBorder(BorderFactory.createLineBorder(UIUtils.BORDER));
+        passwordField.setBorder(new EmptyBorder(8, 10, 8, 0));
+
+        JToggleButton eye = new JToggleButton(UIUtils.icon("eye", UIUtils.ROYAL_BLUE, 20));
+        eye.setSelectedIcon(UIUtils.icon("eye-off", UIUtils.ROYAL_BLUE, 20));
+        eye.setPreferredSize(new Dimension(42, 42));
+        eye.setBorderPainted(false);
+        eye.setContentAreaFilled(false);
+        eye.setOpaque(false);
+        eye.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        eye.setToolTipText("Tampilkan password");
+        eye.getAccessibleContext().setAccessibleName("Tampilkan password");
+        eye.addActionListener(e -> {
+            boolean visible = eye.isSelected();
+            passwordField.setEchoChar(visible ? (char) 0 : masked);
+            String label = visible ? "Sembunyikan password" : "Tampilkan password";
+            eye.setToolTipText(label);
+            eye.getAccessibleContext().setAccessibleName(label);
+            passwordField.requestFocusInWindow();
+        });
+        input.add(passwordField, BorderLayout.CENTER);
+        input.add(eye, BorderLayout.EAST);
+        return input;
     }
-    private JLabel label(String text, String iconName) {
-        JLabel l = new JLabel("  " + text, UIUtils.icon(iconName, UIUtils.ROYAL_BLUE, 17), SwingConstants.LEFT);
-        l.setForeground(UIUtils.TEXT);
-        l.setFont(new Font("SansSerif", Font.BOLD, 12));
-        l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        return l;
+
+    private void setLoginBusy(boolean busy) {
+        loginButton.setEnabled(!busy);
+        loginButton.setText(busy ? "Memeriksa..." : "Masuk ke Aplikasi");
     }
+
     private void doLogin() {
-        String username = usernameField.getText(); String password = new String(passwordField.getPassword());
-        loginButton.setEnabled(false); loginButton.setText("Memeriksa...");
+        if (!loginButton.isEnabled()) return;
+        String username = usernameField.getText();
+        String password = new String(passwordField.getPassword());
+        setLoginBusy(true);
         UIUtils.runAsync(this, () -> authService.login(username, password), user -> {
-            new MainFrame(user).setVisible(true); dispose();
+            passwordField.setText("");
+            new MainFrame(user).setVisible(true);
+            dispose();
         }, error -> {
-            loginButton.setEnabled(true); loginButton.setText("Masuk ke Aplikasi");
+            setLoginBusy(false);
             UIUtils.error(this, error);
         });
     }

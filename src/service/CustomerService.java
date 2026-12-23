@@ -30,8 +30,7 @@ public class CustomerService {
     public List<Customer> listCustomers() throws SQLException { return store.findAll(); }
     public List<Customer> listInactiveCustomers() throws SQLException { return store.findInactive(); }
     public void reactivateCustomer(int customerId) throws SQLException {
-        InputValidator.requirePositiveId(customerId, "Pelanggan");
-        store.setActive(customerId, true);
+        setCustomerActive(customerId, true);
     }
     public Customer findCustomer(int customerId) throws SQLException {
         InputValidator.requirePositiveId(customerId, "Pelanggan");
@@ -48,7 +47,11 @@ public class CustomerService {
         if (actor == null || !actor.canDeleteCustomer()) {
             throw new PermissionDeniedException("Anda tidak memiliki izin menonaktifkan pelanggan.");
         }
+        setCustomerActive(customerId, false);
+    }
+
+    private void setCustomerActive(int customerId, boolean active) throws SQLException {
         InputValidator.requirePositiveId(customerId, "Pelanggan");
-        store.setActive(customerId, false);
+        store.setActive(customerId, active);
     }
 }

@@ -13,6 +13,7 @@ public class Customer {
         this.phoneNumber = phoneNumber;
         this.address = address;
     }
+
     public int getCustomerId() { return customerId; }
     public void setCustomerId(int customerId) { this.customerId = customerId; }
     public String getCustomerName() { return customerName; }

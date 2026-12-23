@@ -43,28 +43,32 @@ public class AuthService {
     }
 
     public void resetStaffPassword(User actor, int userId, String newPassword) throws SQLException {
-        requireCanManageUsers(actor);
-        InputValidator.requirePositiveId(userId, "Pengguna");
+        validateUserId(actor, userId);
         InputValidator.validatePassword(newPassword);
         requireStaffTarget(userId);
         store.resetPassword(userId, newPassword);
     }
 
     public void deactivateStaff(User actor, int userId) throws SQLException {
-        requireCanManageUsers(actor);
-        InputValidator.requirePositiveId(userId, "Pengguna");
+        validateUserId(actor, userId);
         requireStaffTarget(userId);
         store.deactivate(userId);
     }
 
+    private static void validateUserId(User actor, int userId) {
+        requireCanManageUsers(actor);
+        InputValidator.requirePositiveId(userId, "Pengguna");
+    }
+
     private void requireStaffTarget(int userId) throws SQLException {
-        User target = store.findAll().stream()
-                .filter(user -> user.getUserId() == userId)
-                .findFirst()
-                .orElseThrow(() -> new ValidationException("Akun pengguna tidak ditemukan."));
-        if (target.getRole() != UserRole.STAFF) {
-            throw new PermissionDeniedException("Akun Admin utama tidak dapat diubah dari panel ini.");
+        for (User target : store.findAll()) {
+            if (target.getUserId() != userId) continue;
+            if (target.getRole() != UserRole.STAFF) {
+                throw new PermissionDeniedException("Akun Admin utama tidak dapat diubah dari panel ini.");
+            }
+            return;
         }
+        throw new ValidationException("Akun pengguna tidak ditemukan.");
     }
 
     private static void requireCanManageUsers(User actor) {

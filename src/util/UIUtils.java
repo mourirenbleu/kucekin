@@ -1,39 +1,20 @@
 package util;
 
-import java.awt.BasicStroke;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.Insets;
-import java.awt.RenderingHints;
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
-
-import javax.swing.BorderFactory;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingWorker;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.border.AbstractBorder;
+import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
@@ -84,28 +65,7 @@ public final class UIUtils {
         UIManager.put("Button.select", PRIMARY_HOVER);
         UIManager.put("Label.font", BODY_FONT);
         UIManager.put("Label.foreground", TEXT);
-        UIManager.put("TextField.font", BODY_FONT);
-        UIManager.put("TextField.background", INPUT_SURFACE);
-        UIManager.put("TextField.foreground", TEXT);
-        UIManager.put("TextField.caretForeground", ROYAL_BLUE);
-        UIManager.put("TextField.selectionBackground", SKY_BLUE);
-        javax.swing.border.Border inputBorder = BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                new EmptyBorder(8, 10, 8, 10));
-        UIManager.put("TextField.border", inputBorder);
-        UIManager.put("FormattedTextField.border", inputBorder);
-        UIManager.put("PasswordField.border", inputBorder);
-        UIManager.put("PasswordField.font", BODY_FONT);
-        UIManager.put("PasswordField.background", INPUT_SURFACE);
-        UIManager.put("PasswordField.foreground", TEXT);
-        UIManager.put("PasswordField.caretForeground", ROYAL_BLUE);
-        UIManager.put("ComboBox.font", BODY_FONT);
-        UIManager.put("ComboBox.background", INPUT_SURFACE);
-        UIManager.put("ComboBox.foreground", TEXT);
-        UIManager.put("ComboBox.selectionBackground", SKY_BLUE);
-        UIManager.put("ComboBox.selectionForeground", NAVY);
-        UIManager.put("ComboBox.border", inputBorder);
-        UIManager.put("Spinner.border", inputBorder);
+        configureInputDefaults();
         UIManager.put("Table.font", new Font("SansSerif", Font.PLAIN, 12));
         UIManager.put("Table.rowHeight", 36);
         UIManager.put("Table.background", SURFACE);
@@ -124,61 +84,72 @@ public final class UIUtils {
         UIManager.put("ToolTip.foreground", WHITE);
     }
 
-    public static JButton button(String text) {
+    private static Border inputBorder() {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER), new EmptyBorder(8, 10, 8, 10));
+    }
+
+    private static void configureInputDefaults() {
+        Border border = inputBorder();
+        for (String type : new String[]{"TextField", "PasswordField"}) {
+            UIManager.put(type + ".font", BODY_FONT);
+            UIManager.put(type + ".background", INPUT_SURFACE);
+            UIManager.put(type + ".foreground", TEXT);
+            UIManager.put(type + ".caretForeground", ROYAL_BLUE);
+            UIManager.put(type + ".border", border);
+        }
+        UIManager.put("TextField.selectionBackground", SKY_BLUE);
+        UIManager.put("FormattedTextField.border", border);
+        UIManager.put("ComboBox.font", BODY_FONT);
+        UIManager.put("ComboBox.background", INPUT_SURFACE);
+        UIManager.put("ComboBox.foreground", TEXT);
+        UIManager.put("ComboBox.selectionBackground", SKY_BLUE);
+        UIManager.put("ComboBox.selectionForeground", NAVY);
+        UIManager.put("ComboBox.border", border);
+        UIManager.put("Spinner.border", border);
+    }
+
+    private static JButton createButton(String text, Color background, Color foreground) {
         JButton button = new JButton(text);
         button.setFont(BUTTON_FONT);
         button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBackground(background);
+        button.setForeground(foreground);
+        return button;
+    }
+
+    private static JButton filledButton(String text, Color color, Color foreground, Color hover) {
+        JButton button = createButton(text, color, foreground);
         button.setBorderPainted(false);
         button.setContentAreaFilled(true);
         button.setOpaque(true);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setBackground(PRIMARY);
-        button.setForeground(WHITE);
         button.setBorder(new EmptyBorder(10, 16, 10, 16));
-        button.setRolloverEnabled(true);
-        button.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
-                if (button.isEnabled()) button.setBackground(PRIMARY_HOVER);
+        button.addMouseListener(new MouseAdapter() {
+            @Override public void mouseEntered(MouseEvent e) {
+                if (button.isEnabled()) button.setBackground(hover);
             }
-            @Override public void mouseExited(java.awt.event.MouseEvent e) {
-                button.setBackground(PRIMARY);
+            @Override public void mouseExited(MouseEvent e) {
+                button.setBackground(color);
             }
         });
         return button;
     }
 
-    /** Amber action button for important secondary actions. */
-    public static JButton accentButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(BUTTON_FONT);
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setOpaque(true);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setBackground(AMBER);
-        button.setForeground(NAVY);
-        button.setBorder(new EmptyBorder(10, 16, 10, 16));
-        button.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override public void mouseEntered(java.awt.event.MouseEvent e) {
-                if (button.isEnabled()) button.setBackground(new Color(0xF1AD43));
-            }
-            @Override public void mouseExited(java.awt.event.MouseEvent e) {
-                button.setBackground(AMBER);
-            }
-        });
+    public static JButton button(String text) {
+        JButton button = filledButton(text, PRIMARY, WHITE, PRIMARY_HOVER);
+        button.setRolloverEnabled(true);
         return button;
+    }
+
+    public static JButton accentButton(String text) {
+        return filledButton(text, AMBER, NAVY, new Color(0xF1AD43));
     }
 
     public static JButton secondaryButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(BUTTON_FONT);
-        button.setFocusPainted(false);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setBackground(CARD_ALT);
-        button.setForeground(NAVY);
+        JButton button = createButton(text, CARD_ALT, NAVY);
         button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                new EmptyBorder(8, 14, 8, 14)));
+                BorderFactory.createLineBorder(BORDER), new EmptyBorder(8, 14, 8, 14)));
         return button;
     }
 
@@ -196,7 +167,6 @@ public final class UIUtils {
         return panel;
     }
 
-    /** A rounded blue-tinted card (kept under the old name for compatibility). */
     public static JPanel whiteCard() {
         JPanel panel = new JPanel() {
             @Override protected void paintComponent(Graphics graphics) {
@@ -214,25 +184,21 @@ public final class UIUtils {
         return panel;
     }
 
-    /** Applies consistent spacing and a subtle near-white input field surface. */
     public static void styleInput(JComponent input) {
         input.setFont(BODY_FONT);
         input.setForeground(TEXT);
         input.setBackground(INPUT_SURFACE);
-        input.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                new EmptyBorder(8, 10, 8, 10)));
+        input.setBorder(inputBorder());
         if (input instanceof JTextField textField) {
             textField.setCaretColor(ROYAL_BLUE);
             textField.setSelectionColor(SKY_BLUE);
         }
     }
 
-    public static String rupiah(java.math.BigDecimal value) {
-        java.text.NumberFormat format = java.text.NumberFormat.getCurrencyInstance(
-                java.util.Locale.forLanguageTag("id-ID"));
+    public static String rupiah(BigDecimal value) {
+        NumberFormat format = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID"));
         format.setMaximumFractionDigits(0);
-        return format.format(value == null ? java.math.BigDecimal.ZERO : value);
+        return format.format(value == null ? BigDecimal.ZERO : value);
     }
 
     public static void error(Component parent, Throwable ex) {
@@ -283,6 +249,10 @@ public final class UIUtils {
         } catch (Exception ignored) {
         }
 
+        return fallbackIcon(width, height);
+    }
+
+    private static ImageIcon fallbackIcon(int width, int height) {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = image.createGraphics();
         graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -316,59 +286,75 @@ public final class UIUtils {
                 g.setStroke(new BasicStroke(Math.max(1.7f, size / 9f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 double s = size / 24.0;
                 g.scale(s, s);
-                switch (name.toLowerCase()) {
-                    case "dashboard" -> {
-                        g.drawRoundRect(3, 3, 18, 18, 4, 4);
-                        g.fillRoundRect(6, 13, 3, 5, 1, 1);
-                        g.fillRoundRect(11, 9, 3, 9, 1, 1);
-                        g.fillRoundRect(16, 6, 3, 12, 1, 1);
-                    }
-                    case "customers", "users" -> {
-                        g.draw(new Ellipse2D.Double(8, 3, 8, 8));
-                        g.draw(new Arc2D.Double(4, 11, 16, 11, 0, 180, Arc2D.OPEN));
-                        if (name.equalsIgnoreCase("users")) {
-                            g.draw(new Ellipse2D.Double(2, 6, 5, 5));
-                            g.draw(new Ellipse2D.Double(17, 6, 5, 5));
-                        }
-                    }
-                    case "services" -> {
-                        Path2D drop = new Path2D.Double();
-                        drop.moveTo(12, 2); drop.curveTo(9, 7, 4, 12, 4, 16);
-                        drop.curveTo(4, 21, 8, 23, 12, 23); drop.curveTo(16, 23, 20, 21, 20, 16);
-                        drop.curveTo(20, 12, 15, 7, 12, 2); drop.closePath();
-                        g.draw(drop);
-                        g.drawArc(8, 14, 8, 6, 15, 150);
-                    }
-                    case "orders" -> {
-                        g.drawRoundRect(5, 2, 14, 20, 2, 2);
-                        g.drawLine(8, 8, 16, 8); g.drawLine(8, 12, 16, 12); g.drawLine(8, 16, 14, 16);
-                    }
-                    case "payments" -> {
-                        g.drawRoundRect(2, 5, 20, 15, 3, 3);
-                        g.drawLine(3, 10, 21, 10);
-                        g.fill(new Ellipse2D.Double(15, 13, 3, 3));
-                    }
-                    case "reports" -> {
-                        g.drawLine(3, 21, 21, 21);
-                        g.fillRoundRect(5, 12, 3, 8, 1, 1);
-                        g.fillRoundRect(10, 7, 3, 13, 1, 1);
-                        g.fillRoundRect(15, 3, 3, 17, 1, 1);
-                    }
-                    case "logout" -> {
-                        g.drawRoundRect(3, 3, 11, 18, 2, 2);
-                        g.drawLine(10, 12, 22, 12); g.drawLine(18, 8, 22, 12); g.drawLine(18, 16, 22, 12);
-                    }
-                    case "lock" -> {
-                        g.drawRoundRect(4, 10, 16, 12, 3, 3);
-                        g.drawArc(7, 2, 10, 15, 0, 180);
-                        g.fill(new Ellipse2D.Double(11, 14, 2, 2));
-                        g.drawLine(12, 16, 12, 18);
-                    }
-                    default -> g.drawRoundRect(4, 4, 16, 16, 4, 4);
-                }
+                drawIcon(g, name);
                 g.dispose();
             }
         };
+    }
+
+    private static void drawIcon(Graphics2D g, String name) {
+        switch (name.toLowerCase(Locale.ROOT)) {
+            case "dashboard" -> {
+                g.drawRoundRect(3, 3, 18, 18, 4, 4);
+                g.fillRoundRect(6, 13, 3, 5, 1, 1);
+                g.fillRoundRect(11, 9, 3, 9, 1, 1);
+                g.fillRoundRect(16, 6, 3, 12, 1, 1);
+            }
+            case "customers", "users" -> {
+                g.draw(new Ellipse2D.Double(8, 3, 8, 8));
+                g.draw(new Arc2D.Double(4, 11, 16, 11, 0, 180, Arc2D.OPEN));
+                if (name.equalsIgnoreCase("users")) {
+                    g.draw(new Ellipse2D.Double(2, 6, 5, 5));
+                    g.draw(new Ellipse2D.Double(17, 6, 5, 5));
+                }
+            }
+            case "services" -> {
+                Path2D drop = new Path2D.Double();
+                drop.moveTo(12, 2); drop.curveTo(9, 7, 4, 12, 4, 16);
+                drop.curveTo(4, 21, 8, 23, 12, 23); drop.curveTo(16, 23, 20, 21, 20, 16);
+                drop.curveTo(20, 12, 15, 7, 12, 2); drop.closePath();
+                g.draw(drop);
+                g.drawArc(8, 14, 8, 6, 15, 150);
+            }
+            case "orders" -> {
+                g.drawRoundRect(5, 2, 14, 20, 2, 2);
+                g.drawLine(8, 8, 16, 8); g.drawLine(8, 12, 16, 12); g.drawLine(8, 16, 14, 16);
+            }
+            case "payments" -> {
+                g.drawRoundRect(2, 5, 20, 15, 3, 3);
+                g.drawLine(3, 10, 21, 10);
+                g.fill(new Ellipse2D.Double(15, 13, 3, 3));
+            }
+            case "reports" -> {
+                g.drawLine(3, 21, 21, 21);
+                g.fillRoundRect(5, 12, 3, 8, 1, 1);
+                g.fillRoundRect(10, 7, 3, 13, 1, 1);
+                g.fillRoundRect(15, 3, 3, 17, 1, 1);
+            }
+            case "logout" -> {
+                g.drawRoundRect(3, 3, 11, 18, 2, 2);
+                g.drawLine(10, 12, 22, 12); g.drawLine(18, 8, 22, 12); g.drawLine(18, 16, 22, 12);
+            }
+            case "eye", "eye-off" -> {
+                Path2D eye = new Path2D.Double();
+                eye.moveTo(2, 12);
+                eye.quadTo(12, -1, 22, 12);
+                eye.quadTo(12, 25, 2, 12);
+                eye.closePath();
+                g.draw(eye);
+                g.draw(new Ellipse2D.Double(9, 9, 6, 6));
+                if (name.equalsIgnoreCase("eye-off")) {
+                    g.drawLine(3, 3, 21, 21);
+                }
+            }
+            case "lock" -> {
+                g.drawRoundRect(4, 10, 16, 12, 3, 3);
+                g.drawArc(7, 2, 10, 15, 0, 180);
+                g.fill(new Ellipse2D.Double(11, 14, 2, 2));
+                g.drawLine(12, 16, 12, 18);
+            }
+            default -> g.drawRoundRect(4, 4, 16, 16, 4, 4);
+        }
     }
 
     public static void styleTable(JTable table) {

@@ -3,15 +3,15 @@ package model;
 import java.math.BigDecimal;
 
 public class OrderDetail {
-    private int orderDetailId;
-    private int orderId;
-    private int serviceId;
-    private String serviceName;
-    private BigDecimal quantity;
-    private BigDecimal unitPriceSnapshot;
-    private BigDecimal additionalFeeSnapshot;
-    private BigDecimal subtotal;
-    private String pricingUnit;
+    private final int orderDetailId;
+    private final int orderId;
+    private final int serviceId;
+    private final String serviceName;
+    private final BigDecimal quantity;
+    private final BigDecimal unitPriceSnapshot;
+    private final BigDecimal additionalFeeSnapshot;
+    private final BigDecimal subtotal;
+    private final String pricingUnit;
 
     public OrderDetail(int orderDetailId, int orderId, int serviceId, String serviceName,
                        BigDecimal quantity, BigDecimal unitPriceSnapshot,

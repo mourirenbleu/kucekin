@@ -15,6 +15,12 @@ public abstract class User {
         this.role = role;
     }
 
+    public abstract String getDashboardType();
+    public abstract boolean canManageUsers();
+    public abstract boolean canViewReports();
+    public abstract boolean canDeleteCustomer();
+    public abstract boolean canManageServices();
+
     public int getUserId() { return userId; }
     public void setUserId(int userId) { this.userId = userId; }
     public String getFullName() { return fullName; }
@@ -25,12 +31,6 @@ public abstract class User {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public UserRole getRole() { return role; }
     public void setRole(UserRole role) { this.role = role; }
-    public abstract String getDashboardType();
-
-    public abstract boolean canManageUsers();
-    public abstract boolean canViewReports();
-    public abstract boolean canDeleteCustomer();
-    public abstract boolean canManageServices();
 
     @Override public String toString() { return fullName + " (" + role.getLabel() + ")"; }
 }

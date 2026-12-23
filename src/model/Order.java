@@ -14,14 +14,17 @@ public class Order {
     private BigDecimal totalPrice;
     private OrderStatus orderStatus;
     private PaymentStatus paymentStatus;
+
     private String customerName;
     private String customerPhone;
+    private String staffName;
+    private String notes;
+
     private PaymentMethod paymentMethod;
     private BigDecimal cashReceived;
     private BigDecimal changeAmount;
     private LocalDateTime paymentDate;
-    private String staffName;
-    private String notes;
+
     private List<OrderDetail> details = new ArrayList<>();
 
     public Order(int orderId, String orderCode, int customerId, int staffId, LocalDateTime orderDate,
@@ -35,6 +38,7 @@ public class Order {
         this.orderStatus = orderStatus;
         this.paymentStatus = paymentStatus;
     }
+
     public int getOrderId() { return orderId; }
     public void setOrderId(int orderId) { this.orderId = orderId; }
     public String getOrderCode() { return orderCode; }
@@ -51,9 +55,16 @@ public class Order {
     public void setOrderStatus(OrderStatus orderStatus) { this.orderStatus = orderStatus; }
     public PaymentStatus getPaymentStatus() { return paymentStatus; }
     public void setPaymentStatus(PaymentStatus paymentStatus) { this.paymentStatus = paymentStatus; }
+
     public String getCustomerName() { return customerName; }
+    public void setCustomerName(String customerName) { this.customerName = customerName; }
     public String getCustomerPhone() { return customerPhone; }
     public void setCustomerPhone(String customerPhone) { this.customerPhone = customerPhone; }
+    public String getStaffName() { return staffName; }
+    public void setStaffName(String staffName) { this.staffName = staffName; }
+    public String getNotes() { return notes; }
+    public void setNotes(String notes) { this.notes = notes; }
+
     public PaymentMethod getPaymentMethod() { return paymentMethod; }
     public void setPaymentMethod(PaymentMethod paymentMethod) { this.paymentMethod = paymentMethod; }
     public BigDecimal getCashReceived() { return cashReceived; }
@@ -62,11 +73,7 @@ public class Order {
     public void setChangeAmount(BigDecimal changeAmount) { this.changeAmount = changeAmount; }
     public LocalDateTime getPaymentDate() { return paymentDate; }
     public void setPaymentDate(LocalDateTime paymentDate) { this.paymentDate = paymentDate; }
-    public void setCustomerName(String customerName) { this.customerName = customerName; }
-    public String getStaffName() { return staffName; }
-    public void setStaffName(String staffName) { this.staffName = staffName; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
+
     public List<OrderDetail> getDetails() { return details; }
     public void setDetails(List<OrderDetail> details) { this.details = details; }
 }

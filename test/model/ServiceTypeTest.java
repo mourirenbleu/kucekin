@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ServiceTypeTest {
-    @Test void databaseValuesMapToEnumAndImplementation() {
+    @Test void mapServiceType() {
         assertEquals(ServiceType.REGULAR, ServiceType.fromDatabase("REGULAR"));
         assertEquals(ServiceType.EXPRESS, ServiceType.fromDatabase(" express "));
         assertEquals(ServiceType.DRY_CLEANING, ServiceType.fromDatabase("dry-cleaning"));
@@ -21,7 +21,7 @@ class ServiceTypeTest {
         assertEquals(ServiceType.EXPRESS, service.getServiceType());
     }
 
-    @Test void unknownDatabaseValueIsRejectedInsteadOfSilentlyBecomingRegular() {
+    @Test void rejectUnknownServiceType() {
         assertThrows(ValidationException.class, () -> ServiceType.fromDatabase("UNKNOWN"));
         assertThrows(ValidationException.class, () -> ServiceType.fromDatabase(" "));
     }
